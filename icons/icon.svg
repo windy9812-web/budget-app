@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#257de0"/>
+  <rect x="118" y="132" width="276" height="248" rx="36" fill="#ffffff"/>
+  <rect x="118" y="132" width="276" height="64" rx="32" fill="#d6e7fb"/>
+  <rect x="150" y="234" width="212" height="22" rx="11" fill="#e6e8ec"/>
+  <rect x="150" y="234" width="140" height="22" rx="11" fill="#257de0"/>
+  <rect x="150" y="286" width="212" height="22" rx="11" fill="#e6e8ec"/>
+  <rect x="150" y="286" width="84" height="22" rx="11" fill="#0aac23"/>
+  <circle cx="356" cy="356" r="70" fill="#191919"/>
+  <text x="356" y="382" font-family="Arial, sans-serif" font-size="78" font-weight="700" fill="#ffffff" text-anchor="middle">₩</text>
+</svg>
