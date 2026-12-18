@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 budget-app.zip
+config/personal.local.json
+*.local.json
+tests/fixtures/sms/raw/
