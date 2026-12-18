@@ -9,7 +9,7 @@ import { Section, shortDate } from '../ui/kit';
 import { normalizeMerchant } from '../domain/classify/merchant-rules';
 import { ReclassifySheet, txCategory, txName } from './ReclassifySheet';
 
-const VARIABLE = ['마트', '카페&외식', '배달', '쇼핑', '편의점', '주유', '교통', '의료', '문화'];
+const VARIABLE = ['마트', '카페&외식', '배달', '쇼핑', '편의점', '차량', '교통', '의료', '문화'];
 
 /** 추천 1개 + 후보 3개: 이번 달 자주 쓴 변동비 항목 순. 은행 출금은 아이·공과금 후보. */
 function candidates(t: AppTx, freq: string[]): Category[] {

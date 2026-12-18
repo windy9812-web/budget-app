@@ -33,7 +33,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   assert.ok((await p.locator('.fixrow').allInnerTexts()).every((t) => t.includes('문화')), '같은 가맹점 모두 문화로');
   await p.getByText('학습한 규칙 2개').waitFor();
   await p.locator('.fixrow').first().click();
-  await fix.getByRole('button', { name: '주유', exact: true }).click(); // 되돌리기
+  await fix.getByRole('button', { name: '차량', exact: true }).click(); // 되돌리기
   await p.getByLabel('가맹점 검색').fill('');
 
   // 문자 원문 보기

@@ -58,3 +58,13 @@ describe('가져오기 적용', () => {
     expect(s.getState().txs.map((t) => t.id)).toEqual(['new']);
   });
 });
+
+describe('가져오기 파일의 예전 이름(주유)', () => {
+  it('차량으로 바꿔 읽는다', () => {
+    const b = parseBackup({ app: 'retire-ledger', v: 1, savedAt: 1, data: {
+      txs: [{ id: 'a', amount: 1000, occurredAt: 1, status: 'confirmed', l1: '변동비', l2: '주유' }],
+      caps: [{ l1: '변동비', l2: '주유', cap: 10000 }] } })!;
+    expect(b.txs![0]!.l2).toBe('차량');
+    expect(b.caps![0]!.l2).toBe('차량');
+  });
+});

@@ -26,6 +26,15 @@ export const isProfile = (p: unknown): boolean => isObj(p) && (p.mode === 'demo'
 export const isTxList = (x: unknown): boolean => isArr(x)
   && x.every((t) => isObj(t) && typeof t.id === 'string' && Number.isInteger(t.amount) && typeof t.occurredAt === 'number' && typeof t.status === 'string');
 
+/** 이름이 바뀐 중분류(사용자 결정): 저장본·가져오기 파일을 읽을 때 새 이름으로 바꾼다. */
+export const L2_RENAMES: Readonly<Record<string, string>> = { 주유: '차량' };
+export function renameL2<T>(xs: T[]): T[] {
+  return xs.map((x) => {
+    const l2 = isObj(x) ? x.l2 : undefined;
+    return typeof l2 === 'string' && L2_RENAMES[l2] ? { ...x, l2: L2_RENAMES[l2] } : x;
+  });
+}
+
 /** 읽은 저장본을 검사한다. 모양이 틀리거나 모르는 버전이면 null(덮어쓰지 말 것). v1은 데모 프로필로 이전. */
 export function parseSnapshot(raw: unknown): Persisted | null {
   if (!isObj(raw) || !isObj(raw.data)) return null;
@@ -36,5 +45,6 @@ export function parseSnapshot(raw: unknown): Persisted | null {
   if (typeof d.minusBalance !== 'number' || !Number.isInteger(d.minusBalance)) return null;
   if (typeof d.onboarded !== 'boolean' || !isProfile(d.profile)) return null;
   if (!isTxList(d.txs)) return null;
+  d = { ...d, txs: renameL2(d.txs as unknown[]), caps: renameL2(d.caps as unknown[]), learned: renameL2(d.learned as unknown[]), capHistory: renameL2(d.capHistory as unknown[]) };
   return d as unknown as Persisted;
 }
