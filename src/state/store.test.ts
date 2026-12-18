@@ -50,3 +50,13 @@ describe('5년 보관', () => {
     expect(oldest).toBeLessThan(Date.parse('2022-01-21T00:00:00+09:00'));
   });
 });
+
+describe('상한 설정', () => {
+  it('바꾼 항목만 반영되고 변경 이력이 남는다', () => {
+    const s = createAppStore('2026-12-18');
+    const before = s.getState().caps.find((c) => c.l2 === '배달')!.cap;
+    s.getState().setCaps([{ l2: '배달', cap: 180_000 }, { l2: '마트', cap: s.getState().caps.find((c) => c.l2 === '마트')!.cap }]);
+    expect(s.getState().caps.find((c) => c.l2 === '배달')!.cap).toBe(180_000);
+    expect(s.getState().capHistory).toEqual([{ date: '2026-12-18', month: '2026-11', l2: '배달', from: before, to: 180_000 }]);
+  });
+});

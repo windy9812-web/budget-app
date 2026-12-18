@@ -56,15 +56,6 @@ export const demoCaps: BudgetCap[] = [
   { l1: '세금', l2: '기타 세금', cap: 0 },
 ];
 
-/** 12개월 통계(데모): 예산 화면의 '12개월 평균' 근거 줄. */
-export const demoStats: Record<string, { avg: number; min: number; max: number }> = {
-  마트: { avg: 480_000, min: 350_000, max: 640_000 },
-  '카페&외식': { avg: 290_000, min: 180_000, max: 410_000 },
-  배달: { avg: 140_000, min: 60_000, max: 220_000 },
-  쇼핑: { avg: 240_000, min: 90_000, max: 520_000 },
-  편의점: { avg: 70_000, min: 40_000, max: 110_000 },
-  주유: { avg: 190_000, min: 150_000, max: 240_000 },
-};
 
 // [가맹점, 목표 사용률(%)] — 상태가 골고루 보이도록 설계한 가짜 분포
 const PLAN: [string, string[], number][] = [

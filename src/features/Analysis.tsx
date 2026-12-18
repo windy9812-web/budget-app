@@ -24,7 +24,7 @@ function Delta({ v, pct }: { v: number; pct?: number }) {
   const Icon = v > 0 ? TrendingUp : v < 0 ? TrendingDown : Minus;
   const word = v > 0 ? '증가' : v < 0 ? '감소' : '같음';
   return (
-    <span className="d num" aria-label={`${word} ${manShort(Math.abs(v))}`}>
+    <span className={`d num${v > 0 ? ' up' : ''}`} aria-label={`평균보다 ${word} ${manShort(Math.abs(v))}`}>
       <Icon className="i" aria-hidden />{v > 0 ? '+' : v < 0 ? '−' : ''}{manShort(Math.abs(v))}{pct !== undefined && pct !== 0 ? ` (${pct > 0 ? '+' : ''}${pct}%)` : ''}
     </span>
   );
@@ -114,7 +114,7 @@ export function Analysis() {
           <div className="evid">
             {changes.slice(0, 2).map((c) => (
               <div className="row" key={c.l2}>
-                {c.diffAvg > 0 ? <TrendingUp className="i" aria-hidden /> : <TrendingDown className="i" aria-hidden />}
+                {c.diffAvg > 0 ? <TrendingUp className="i up" aria-hidden /> : <TrendingDown className="i" aria-hidden />}
                 {c.l2} 평균보다 {c.diffAvg > 0 ? '많음' : '적음'}
                 <span className="r">{c.diffAvg > 0 ? '+' : '−'}{manShort(Math.abs(c.diffAvg))}</span>
               </div>

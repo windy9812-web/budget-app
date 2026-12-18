@@ -1,3 +1,4 @@
+import { monthlyStats, type MonthlyStats } from './budget';
 import { budgetMonthOf } from './period';
 import type { L1 } from './sms/types';
 import type { BudgetTx } from './summary';
@@ -72,4 +73,12 @@ export function yearlyTotals(series: MonthTotals[]): YearTotals[] {
     out.set(year, y);
   }
   return [...out.values()];
+}
+
+/** 상한 설정용: 항목별 월 합계(끝난 달들)의 평균·최소·최대·중앙값·제안값. 기록이 전혀 없으면 null. */
+export function capStats(series: MonthTotals[], l2s: string[]): Record<string, MonthlyStats | null> {
+  return Object.fromEntries(l2s.map((l2) => {
+    const vals = series.map((m) => m.byL2[l2] ?? 0);
+    return [l2, vals.some((v) => v !== 0) ? monthlyStats(vals) : null];
+  }));
 }

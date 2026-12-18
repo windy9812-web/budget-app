@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { koreanWon, manShort, won } from '../domain/money';
 import type { BudgetRow } from '../domain/summary';
 import { kstDate } from '../domain/time';
-import { demoStats } from '../data/demo';
+import { useCapStats } from './useCapStats';
 import { useApp } from '../state/store';
 import { Bar, Section, StatusText, shortDate, monthLabel } from '../ui/kit';
 import { useSummary } from './useSummary';
@@ -10,7 +10,7 @@ import { useSummary } from './useSummary';
 function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start: string; end: string } }) {
   const [open, setOpen] = useState(false);
   const txs = useApp((s) => s.txs);
-  const stats = demoStats[r.l2];
+  const stats = useCapStats()[r.l2];
   const over = r.used > r.cap;
   const recent = open
     ? txs.filter((t) => {

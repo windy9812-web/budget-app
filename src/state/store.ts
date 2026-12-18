@@ -24,7 +24,12 @@ export type AppState = {
   classify: (id: string, c: Category) => void;
   ignore: (id: string) => void;
   addEntry: (e: Entry) => void;
+  /** 상한 변경 이력(언제·어느 예산 월부터·얼마에서 얼마로). */
+  capHistory: CapChange[];
+  setCaps: (updates: { l2: string; cap: number }[]) => void;
 };
+
+export type CapChange = { date: string; month: string; l2: string; from: number; to: number };
 
 let entrySeq = 0;
 function entryToTx(e: Entry): AppTx {
@@ -48,6 +53,18 @@ export function createAppStore(today: string) {
     txs: pruneHistory([...buildDemoTxs(today), ...buildDemoHistory(today)], today),
     caps: demoCaps,
     learned: [],
+    capHistory: [],
+    setCaps: (updates) => set((s) => {
+      const month = budgetMonthOf(s.today).key;
+      const changes: CapChange[] = [];
+      const caps = s.caps.map((c) => {
+        const u = updates.find((x) => x.l2 === c.l2);
+        if (!u || u.cap === c.cap) return c;
+        changes.push({ date: s.today, month, l2: c.l2, from: c.cap, to: u.cap });
+        return { ...c, cap: u.cap };
+      });
+      return { caps, capHistory: [...changes, ...s.capHistory] };
+    }),
     classify: (id, c) => set((s) => {
       const target = s.txs.find((t) => t.id === id);
       if (!target) return s;

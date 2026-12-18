@@ -158,7 +158,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 /* 하단 탭 */
 nav.tab { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); z-index: 10; }
 nav.tab .wrap { display: flex; justify-content: space-around; width: 100%; max-width: 480px; }
-nav.tab button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-3); font-weight: 500; position: relative; min-width: 48px; padding: 2px 0; }
+nav.tab button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-3); font-weight: 500; position: relative; min-width: 44px; padding: 2px 0; }
 nav.tab button[aria-current="page"] { color: var(--ink); font-weight: 700; }
 nav.tab .i { width: 22px; height: 22px; }
 nav.tab .dot { position: absolute; top: -3px; right: 4px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
@@ -210,3 +210,20 @@ nav.tab .dot { position: absolute; top: -3px; right: 4px; min-width: 16px; heigh
 .chart rect.bar-m { fill: var(--accent); }
 .chart rect.bar-m.dim { fill: #a9bdf0; }
 .chart rect.hit { fill: transparent; }
+/* 분석: 평균보다 많음 = 빨간 화살표(아이콘 + 부호 + 글자로도 구분) */
+.chg .d.up, .chg .d.up .i { color: var(--alarm-ink); }
+.verdict .evid .i.up { color: #ff8a8a; }
+
+/* 상한 설정 */
+.cap { padding: 14px 16px; }
+.cap .h { display: flex; align-items: baseline; gap: 8px; }
+.cap .h .n { font-weight: 600; font-size: 14.5px; }
+.cap .h .chg-mark { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+.cap .h input { margin-left: auto; width: 118px; text-align: right; font: inherit; font-weight: 700; font-size: 15px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); }
+.cap input[type="range"] { width: 100%; margin: 12px 0 6px; accent-color: var(--accent); height: 22px; }
+.cap .s { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-3); }
+.cap .s .linkbtn { font-size: 12px; }
+.savebar { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); display: flex; justify-content: center; z-index: 9; padding: 0 12px; }
+.savebar .in { width: 100%; max-width: 456px; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; border-radius: 14px; padding: 10px 10px 10px 16px; animation: up 200ms var(--ease-out); }
+.savebar .in span { flex: 1; font-size: 13.5px; font-weight: 500; }
+.savebar .btn.sub { background: #26324d; color: #fff; }
