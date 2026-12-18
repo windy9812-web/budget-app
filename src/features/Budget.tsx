@@ -6,9 +6,13 @@ import { useCapStats } from './useCapStats';
 import { useApp } from '../state/store';
 import { Bar, Section, StatusText, shortDate, monthLabel } from '../ui/kit';
 import { useSummary } from './useSummary';
+import type { AppTx } from '../data/demo';
+import { ReclassifySheet } from './ReclassifySheet';
 
 function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start: string; end: string } }) {
   const [open, setOpen] = useState(false);
+  const [edit, setEdit] = useState<AppTx | null>(null);
+  const [more, setMore] = useState(false);
   const txs = useApp((s) => s.txs);
   const stats = useCapStats()[r.l2];
   const over = r.used > r.cap;
@@ -16,7 +20,7 @@ function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start
     ? txs.filter((t) => {
         const d = kstDate(t.occurredAt);
         return t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && t.direction === 'out' && d >= period.start && d <= period.end;
-      }).slice(0, 5)
+      })
     : [];
   return (
     <div>
@@ -44,14 +48,24 @@ function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start
             </dl>
           )}
           {recent.length ? (
-            <ul aria-label="최근 거래">
-              {recent.map((t) => (
-                <li key={t.id}><span>{shortDate(kstDate(t.occurredAt))} · {t.merchant ?? t.counterparty}</span><span>{won(t.amount)}</span></li>
-              ))}
-            </ul>
+            <>
+              <ul aria-label="이번 달 거래">
+                {recent.slice(0, more ? undefined : 5).map((t) => (
+                  <li key={t.id}>
+                    {t.source === 'sms' ? (
+                      <button className="txbtn" onClick={() => setEdit(t)} aria-label={`${t.merchant ?? t.counterparty ?? '거래'} 분류 고치기`}>
+                        <span>{shortDate(kstDate(t.occurredAt))} · {t.merchant ?? t.counterparty}</span><span>{won(t.amount)}</span>
+                      </button>
+                    ) : <><span>{shortDate(kstDate(t.occurredAt))} · {t.memo ?? '직접 입력'}</span><span>{won(t.amount)}</span></>}
+                  </li>
+                ))}
+              </ul>
+              <p className="txhint">{recent.length > 5 && !more ? <button className="linkbtn" onClick={() => setMore(true)}>{recent.length}건 모두 보기</button> : null} 거래를 누르면 분류를 고칠 수 있어요.</p>
+            </>
           ) : <p style={{ margin: '8px 0 0' }}>이번 달 거래가 없어요.</p>}
         </div>
       )}
+      {edit && <ReclassifySheet t={edit} onClose={() => setEdit(null)} />}
     </div>
   );
 }

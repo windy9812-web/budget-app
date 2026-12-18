@@ -6,6 +6,8 @@ import { kstDate, kstParts } from '../domain/time';
 import type { AppTx } from '../data/demo';
 import { useApp } from '../state/store';
 import { Section, shortDate } from '../ui/kit';
+import { normalizeMerchant } from '../domain/classify/merchant-rules';
+import { ReclassifySheet, txCategory, txName } from './ReclassifySheet';
 
 const VARIABLE = ['마트', '카페&외식', '배달', '쇼핑', '편의점', '주유', '교통', '의료', '문화'];
 
@@ -53,6 +55,35 @@ function ReviewCard({ t, freq }: { t: AppTx; freq: string[] }) {
   );
 }
 
+/** 이미 분류된(또는 무시한) 문자 거래를 찾아 고친다. 최근 순, 검색은 가맹점·상대방. */
+function FixList() {
+  const txs = useApp((s) => s.txs);
+  const [q, setQ] = useState('');
+  const [limit, setLimit] = useState(20);
+  const [edit, setEdit] = useState<AppTx | null>(null);
+  const list = useMemo(() => {
+    const k = normalizeMerchant(q).toLowerCase();
+    return txs.filter((t) => t.source === 'sms' && t.status !== 'needs_review' && t.direction === 'out' && t.amount > 0 &&
+      (!k || normalizeMerchant(txName(t)).toLowerCase().includes(k)));
+  }, [txs, q]);
+  return (
+    <Section title="분류 고치기" aside="누르면 바꿀 수 있어요">
+      <div className="fixsearch">
+        <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(20); }} placeholder="가맹점·상대방 검색" aria-label="가맹점 검색" />
+      </div>
+      {list.slice(0, limit).map((t) => (
+        <button key={t.id} className="press fixrow num" onClick={() => setEdit(t)}>
+          <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {txCategory(t)}</small></span>
+          <span className={`v${t.status === 'ignored' ? ' off' : ''}`}>{won(t.amount)}</span>
+        </button>
+      ))}
+      {list.length === 0 && <div className="empty"><div>찾는 거래가 없어요.</div></div>}
+      {list.length > limit && <button className="btn sub fixmore" onClick={() => setLimit(limit + 30)}>더 보기 ({list.length - limit}건 남음)</button>}
+      {edit && <ReclassifySheet t={edit} onClose={() => setEdit(null)} />}
+    </Section>
+  );
+}
+
 export function Inbox() {
   const txs = useApp((s) => s.txs);
   const learned = useApp((s) => s.learned);
@@ -74,6 +105,7 @@ export function Inbox() {
           <div className="empty"><CircleCheck className="i" aria-hidden /><div>모두 분류했어요.</div><small>새 문자가 오면 여기에 모여요.</small></div>
         )}
       </Section>
+      <FixList />
     </>
   );
 }
