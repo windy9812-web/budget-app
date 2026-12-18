@@ -43,7 +43,10 @@
       "owner": "me",
       "lender": "B생명",
       "product": "보험계약대출",
-      "openingBalance": 10000000
+      "openingBalance": 10000000,
+      "interestMatch": [
+        "약대"
+      ]
     },
     {
       "id": "spouse-bank",
