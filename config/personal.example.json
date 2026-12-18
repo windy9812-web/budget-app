@@ -5,20 +5,83 @@
   "cardSwitchDate": "2026-01-21",
   "salaryDay": 21,
   "allocation": [
-    { "to": "utility", "amount": 1000000, "label": "공과금통장" },
-    { "to": "child", "amount": 100000, "label": "아이 용돈" },
-    { "to": "living", "amount": 2000000, "label": "생활비통장" }
+    {
+      "to": "utility",
+      "amount": 1000000,
+      "label": "공과금통장"
+    },
+    {
+      "to": "child",
+      "amount": 100000,
+      "label": "아이 용돈"
+    },
+    {
+      "to": "living",
+      "amount": 2000000,
+      "label": "생활비통장"
+    }
   ],
   "utilityAccountTail": "000000",
   "childName": "홍길동",
-  "minusAccount": { "limit": 10000000, "currentBalance": 1000000, "goal": 5000000, "goalDate": "2026-03-31" },
+  "minusAccount": {
+    "limit": 10000000,
+    "currentBalance": 1000000,
+    "goal": 5000000,
+    "goalDate": "2026-03-31"
+  },
   "loans": [
-    { "id": "me-bank", "owner": "me", "lender": "A은행", "product": "신용대출", "openingBalance": 50000000 },
-    { "id": "me-insurance", "owner": "me", "lender": "B생명", "product": "보험계약대출", "openingBalance": 10000000 },
-    { "id": "spouse-bank", "owner": "spouse", "lender": "A은행", "product": "신용대출", "openingBalance": 40000000 }
+    {
+      "id": "me-bank",
+      "owner": "me",
+      "lender": "A은행",
+      "product": "신용대출",
+      "openingBalance": 50000000
+    },
+    {
+      "id": "me-insurance",
+      "owner": "me",
+      "lender": "B생명",
+      "product": "보험계약대출",
+      "openingBalance": 10000000
+    },
+    {
+      "id": "spouse-bank",
+      "owner": "spouse",
+      "lender": "A은행",
+      "product": "신용대출",
+      "openingBalance": 40000000
+    }
   ],
-  "pendingCardBill": { "label": "신용카드 12/13~12/20 사용분", "estimate": 500000, "billingMonth": "2026-02" },
-  "bonusSchedule": [{ "date": "2026-02-24", "label": "성과급(예상)" }],
-  "localMerchants": { "마트": ["동네마트"], "카페&외식": ["단골식당"], "주유": ["동네주유소"] },
-  "smsSenders": { "wooriCard": "15889955", "samsungCard": "15888900", "wooriBank": "15885000" }
+  "pendingCardBill": {
+    "label": "신용카드 12/13~12/20 사용분",
+    "estimate": 500000,
+    "billingMonth": "2026-02"
+  },
+  "bonusSchedule": [
+    {
+      "date": "2026-02-24",
+      "label": "성과급(예상)"
+    }
+  ],
+  "localMerchants": {
+    "마트": [
+      "동네마트"
+    ],
+    "카페&외식": [
+      "단골식당"
+    ],
+    "주유": [
+      "동네주유소"
+    ]
+  },
+  "smsSenders": {
+    "wooriCard": "15889955",
+    "samsungCard": "15888900",
+    "wooriBank": "15885000"
+  },
+  "childSupport": {
+    "amount": 500000,
+    "startMonth": "2026-03",
+    "note": "용돈(allocation)과 별도"
+  }
 }
