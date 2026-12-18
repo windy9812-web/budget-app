@@ -31,7 +31,7 @@ function Delta({ v, pct }: { v: number; pct?: number }) {
 }
 
 /** 월별 막대(단일 계열) + 기간 평균 점선. 막대마다 호버·포커스 툴팁. */
-function MonthBars({ series, get, label }: { series: MonthTotals[]; get: (m: MonthTotals) => number; label: string }) {
+function MonthBars({ series, get, label, overIsBad }: { series: MonthTotals[]; get: (m: MonthTotals) => number; label: string; overIsBad: boolean }) {
   const W = 360, H = 190, L = 40, R = 20, T = 12, B = 24;
   const vals = series.map(get);
   const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
@@ -59,9 +59,9 @@ function MonthBars({ series, get, label }: { series: MonthTotals[]; get: (m: Mon
           const h = Math.max(0, y(0) - y(Math.max(0, v)));
           return (
             <g key={series[i]!.key}>
-              <rect className={`bar-m${hover !== null && hover !== i ? ' dim' : ''}`} x={L + i * slot + 1} y={y(0) - h} width={bw} height={h} rx={Math.min(2, bw / 2)} />
+              <rect className={`bar-m${overIsBad && v > avg ? ' over' : ''}${hover !== null && hover !== i ? ' dim' : ''}`} x={L + i * slot + 1} y={y(0) - h} width={bw} height={h} rx={Math.min(2, bw / 2)} />
               <rect className="hit" x={L + i * slot} y={T} width={slot} height={H - T - B} tabIndex={0}
-                aria-label={`${monthLabel(series[i]!.key)} ${manShort(v)}`}
+                aria-label={`${monthLabel(series[i]!.key)} ${manShort(v)}${overIsBad && v > avg ? ', 평균 초과' : ''}`}
                 onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} />
             </g>
           );
@@ -71,11 +71,11 @@ function MonthBars({ series, get, label }: { series: MonthTotals[]; get: (m: Mon
           <text key={m.key} className="axis" x={L + i * slot + slot / 2} y={H - 6} textAnchor="middle">{ymText(m.key)}</text>
         ))}
       </svg>
-      <div className="legend num" style={{ paddingTop: 6 }}><span><i className="k" style={{ borderTopWidth: 6, width: 8, borderRadius: 2 }} />{label}</span><span><i className="k dash" style={{ borderTopColor: 'var(--ink-2)' }} />평균 {manShort(avg)}</span></div>
+      <div className="legend num" style={{ paddingTop: 6 }}><span><i className="k" style={{ borderTopWidth: 6, width: 8, borderRadius: 2 }} />{overIsBad ? '평균 이하' : label}</span>{overIsBad && <span><i className="k" style={{ borderTopWidth: 6, width: 8, borderRadius: 2, borderTopColor: 'var(--alarm)' }} />평균 초과</span>}<span><i className="k dash" style={{ borderTopColor: 'var(--ink-2)' }} />평균 {manShort(avg)}</span></div>
       {hover !== null && (
         <div className="tip num" style={{ left: `${Math.min(64, Math.max(4, ((L + hover * slot) / W) * 100 - 10))}%`, top: 4 }}>
           <div style={{ color: 'var(--ink-3)' }}>{series[hover]!.key.slice(0, 4)}년 {monthLabel(series[hover]!.key)}</div>
-          <div><b>{manShort(vals[hover]!)}</b> · 평균 대비 {vals[hover]! >= avg ? '+' : '−'}{manShort(Math.abs(vals[hover]! - avg))}</div>
+          <div><b>{manShort(vals[hover]!)}</b> · 평균 대비 {vals[hover]! >= avg ? '+' : '−'}{manShort(Math.abs(vals[hover]! - avg))}{overIsBad && vals[hover]! > avg ? ' (초과)' : ''}</div>
         </div>
       )}
     </div>
@@ -137,7 +137,7 @@ export function Analysis() {
               <thead><tr><th>예산 월</th><th>{metric.label}</th></tr></thead>
               <tbody>{[...shown].reverse().map((m) => <tr key={m.key}><td>{monthLabel(m.key)} {m.key.slice(0, 4)}</td><td>{manShort(metric.get(m))}</td></tr>)}</tbody>
             </table>
-          ) : <MonthBars series={shown} get={metric.get} label={metric.label} />}
+          ) : <MonthBars series={shown} get={metric.get} label={metric.label} overIsBad={metric.id !== 'income'} />}
         </div>
       </section>
 

@@ -75,7 +75,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
           <div className="g2"><span>{a.minus.daysLeft}일 남음 · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
         </button>
-        <button className="press gauge" onClick={() => go('plan')}>
+        <button className="press gauge" onClick={() => go('goals')}>
           <div className="g1"><span className="n">은퇴 목표 페이스</span>
             <StatusText status={a.pace.status} text={a.pace.status === 'info' ? '상환 재개 전' : undefined} />
             <span className="v">{a.pace.ratioPct}<small>%</small></span></div>

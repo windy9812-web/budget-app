@@ -65,6 +65,10 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.getByRole('button', { name: '5년' }).click();
   assert.ok(await p.locator('.chart rect.bar-m').count() >= 59, '5년 막대');
   await p.getByRole('button', { name: '배달', exact: true }).click();
+  assert.ok(await p.locator('.chart rect.bar-m.over').count() > 0, '평균 초과 막대 빨간색');
+  await p.getByRole('button', { name: '수입', exact: true }).click();
+  assert.equal(await p.locator('.chart rect.bar-m.over').count(), 0, '수입은 빨간색 안 씀');
+  await p.getByRole('button', { name: '배달', exact: true }).click();
   await p.locator('.chg').first().waitFor();
   await p.getByRole('button', { name: '표로 보기' }).click();
   assert.ok(await p.locator('table.tbl').first().locator('tbody tr').count() >= 59, '월별 표');
@@ -92,8 +96,9 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.getByRole('button', { name: '저장' }).click();
   await p.getByText('상환 (데모라 저장되지 않아요)').waitFor();
 
-  // 계획: 차트 툴팁, 표로 보기
-  await p.locator('nav.tab button', { hasText: '계획' }).click();
+  // 목표 탭 안의 은퇴 계획: 차트 툴팁, 표로 보기 (계획 탭은 목표로 합침)
+  assert.equal(await p.locator('nav.tab button', { hasText: '계획' }).count(), 0, '계획 탭 없음');
+  await p.getByText('은퇴까지 누적 계획 vs 예상').scrollIntoViewIfNeeded();
   const svg = p.locator('.chart svg');
   const box = await svg.boundingBox();
   await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
