@@ -26,15 +26,48 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.locator('.card').first().getByRole('button', { name: '문자 원문' }).click();
   await p.locator('.raw').first().waitFor();
 
-  // 이자 입력
-  await p.getByRole('button', { name: '저장' }).first().click();
-  await p.getByText('입력됨').first().waitFor();
+  // 홈 할 일: 급여 입력 → '2건 남음'이 사라지고 완료
+  await p.locator('nav.tab button', { hasText: '홈' }).click();
+  const salary = p.locator('.todo', { hasText: '급여' });
+  await salary.getByText('2건 남음').waitFor();
+  await salary.click();
+  await p.getByRole('dialog', { name: '급여 입력' }).getByRole('button', { name: '저장' }).click();
+  await salary.getByText('완료').waitFor();
+  // 세금 입력 → 예산 탭 세금에 반영
+  await p.locator('.todo', { hasText: '세금' }).click();
+  const tax = p.getByRole('dialog', { name: '세금 입력' });
+  await tax.getByLabel('세금 종류').selectOption('자동차세');
+  await tax.getByLabel('금액').fill('230000');
+  await tax.getByRole('button', { name: '저장' }).click();
+  await p.locator('.todo', { hasText: '세금' }).getByText('입력됨').waitFor();
+  // 이자 입력(같은 달 다시 입력 = 교체)
+  await p.locator('.todo', { hasText: '대출 이자' }).click();
+  await p.getByRole('dialog', { name: '대출 이자 입력' }).getByRole('button', { name: '저장' }).click();
+  await p.locator('.todo', { hasText: '대출 이자' }).getByText('완료').waitFor();
+  assert.ok(await p.locator('.stickytop .verdict').isVisible(), '상단 판정 블록');
 
-  // 예산 행 펼치기 → 12개월 통계
+  // 예산 행 펼치기 → 12개월 통계, 세금 반영, 고정비는 상태 표시 없음
   await p.locator('nav.tab button', { hasText: '예산' }).click();
+  await p.locator('.crow', { hasText: '자동차세' }).getByText('230,000원').waitFor();
+  assert.equal(await p.locator('.crow', { hasText: '공과금' }).locator('.st').count(), 0, '공과금은 현황만');
+  assert.equal(await p.locator('.crow', { hasText: '관리비' }).locator('.st').count(), 0, '관리비는 현황만');
+  // 스크롤해도 상단 판정 블록이 보인다
+  await p.mouse.wheel(0, 1500);
+  await p.waitForTimeout(200);
+  const top = await p.locator('.stickytop').boundingBox();
+  assert.ok(top && top.y <= 1, '상단 고정');
   await p.locator('.crow', { hasText: '배달' }).click();
   await p.getByText('12개월 평균').first().waitFor();
   assert.ok(await p.locator('.detail li').count() > 0, '최근 거래 표시');
+
+  // 분석: 기간·항목·표
+  await p.locator('nav.tab button', { hasText: '분석' }).click();
+  await p.getByRole('button', { name: '5년' }).click();
+  assert.ok(await p.locator('.chart rect.bar-m').count() >= 59, '5년 막대');
+  await p.getByRole('button', { name: '배달', exact: true }).click();
+  await p.locator('.chg').first().waitFor();
+  await p.getByRole('button', { name: '표로 보기' }).click();
+  assert.ok(await p.locator('table.tbl').first().locator('tbody tr').count() >= 59, '월별 표');
 
   // 목표: 상환 입력
   await p.locator('nav.tab button', { hasText: '목표' }).click();

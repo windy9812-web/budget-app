@@ -17,6 +17,7 @@ export function Goals() {
 
   return (
     <>
+      <div className="stickytop">
       <header className="top"><h1 className="title">목표·대출</h1><span className="date num">부채 {manShort(a.debt.total)}</span></header>
 
       <section className="verdict num">
@@ -28,6 +29,7 @@ export function Goals() {
           <div className="row">다음 입금 · {m.nextInflow.label}<span className="r">{m.nextInflow.date.slice(5).replace('-', '/')}</span></div>
         </div>
       </section>
+      </div>
 
       <Section title="대출" aside="금리 높은 순">
         {a.priority.map((p, i) => {

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { won } from '../domain/money';
 import type { Category } from '../domain/sms/types';
 import { kstDate, kstParts } from '../domain/time';
-import { demoAssets, type AppTx } from '../data/demo';
+import type { AppTx } from '../data/demo';
 import { useApp } from '../state/store';
 import { Section, shortDate } from '../ui/kit';
 
@@ -37,7 +37,7 @@ function ReviewCard({ t, freq }: { t: AppTx; freq: string[] }) {
         {t.issuer === 'woori-bank' ? '우리은행 출금' : t.issuer === 'samsung-card' ? '삼성카드' : '우리카드'} ·{' '}
         <button className="linkbtn" onClick={() => setRaw(!raw)} aria-expanded={raw}>{raw ? '원문 닫기' : '문자 원문'}</button>
       </div>
-      {raw && <div className="raw">{t.raw.replace('[Web발신]\n', '')}</div>}
+      {raw && <div className="raw">{(t.raw ?? '').replace('[Web발신]\n', '')}</div>}
       <div className="chips" role="group" aria-label={`${name} 분류`}>
         {shown.map((k, i) => (
           <button key={`${k.l1}/${k.l2}`} className={`chip${i === 0 ? ' rec' : ''}`} onClick={() => classify(t.id, k)}
@@ -49,25 +49,6 @@ function ReviewCard({ t, freq }: { t: AppTx; freq: string[] }) {
         <button className="chip ghost" onClick={() => classify(t.id, { l1: '변동비', l2: '기타' })}>기타</button>
         <button className="chip ghost" onClick={() => ignore(t.id)}>무시</button>
       </div>
-    </div>
-  );
-}
-
-function InterestRow({ loan }: { loan: (typeof demoAssets.loans)[number] }) {
-  const [value, setValue] = useState(String(loan.monthlyInterest));
-  const [saved, setSaved] = useState(false);
-  const n = Number(value.replace(/[^\d]/g, ''));
-  return (
-    <div className="field num">
-      <span className="n">{loan.name}<small>{loan.owner} · 지난달 {won(loan.monthlyInterest)}</small></span>
-      {saved ? (
-        <span className="st ok"><CircleCheck className="i" aria-hidden />입력됨</span>
-      ) : (
-        <>
-          <input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} aria-label={`${loan.name} 이번 달 이자`} />
-          <button className="btn" disabled={!n} onClick={() => setSaved(true)}>저장</button>
-        </>
-      )}
     </div>
   );
 }
@@ -84,15 +65,14 @@ export function Inbox() {
 
   return (
     <>
+      <div className="stickytop">
       <header className="top"><h1 className="title">분류</h1><span className="date num">대기 {pending.length}건</span></header>
-      <p className="demo-note">한 번 고르면 같은 가맹점은 다음부터 자동으로 분류돼요.{learned.length > 0 && ` 학습한 규칙 ${learned.length}개.`}</p>
+      <p className="demo-note" style={{ marginBottom: 0 }}>한 번 고르면 같은 가맹점은 다음부터 자동으로 분류돼요.{learned.length > 0 && ` 학습한 규칙 ${learned.length}개.`}</p>
+      </div>
       <Section title="분류 대기" aside="강조된 칩이 추천">
         {pending.length ? pending.map((t) => <ReviewCard key={t.id} t={t} freq={freq} />) : (
           <div className="empty"><CircleCheck className="i" aria-hidden /><div>모두 분류했어요.</div><small>새 문자가 오면 여기에 모여요.</small></div>
         )}
-      </Section>
-      <Section title="이번 달 이자 입력" aside="문자로 안 오는 대출">
-        {demoAssets.loans.filter((l) => l.interestSource === 'manual').map((l) => <InterestRow key={l.id} loan={l} />)}
       </Section>
     </>
   );
