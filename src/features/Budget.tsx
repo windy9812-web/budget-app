@@ -7,22 +7,33 @@ import { useApp } from '../state/store';
 import { Bar, Section, StatusText, shortDate, monthLabel } from '../ui/kit';
 import { useSummary } from './useSummary';
 
-function Row({ r, tick }: { r: BudgetRow; tick?: number }) {
+function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start: string; end: string } }) {
   const [open, setOpen] = useState(false);
   const txs = useApp((s) => s.txs);
   const stats = demoStats[r.l2];
   const over = r.used > r.cap;
   const recent = open
-    ? txs.filter((t) => t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && t.direction === 'out').slice(0, 5)
+    ? txs.filter((t) => {
+        const d = kstDate(t.occurredAt);
+        return t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && t.direction === 'out' && d >= period.start && d <= period.end;
+      }).slice(0, 5)
     : [];
   return (
     <div>
-      <button className="press crow" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="n">{r.l2}{r.status !== 'ok' && r.status !== 'inactive' && <StatusText status={r.status} />}</span>
-        <span className={`v${over ? ' over' : ''}`}>{manShort(r.used)}<small> / {manShort(r.cap)}</small></span>
-        <Bar pct={r.pct} status={r.status} tick={tick} label={`${r.l2} 사용률`} />
-        <span className="s"><span>{stats ? `12개월 평균 ${manShort(stats.avg)}` : r.topL3 ? `${r.topL3} ${r.count}건` : `${r.count}건`}</span><span>{r.pct}%</span></span>
-      </button>
+      {r.monitored ? (
+        <button className="press crow" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="n">{r.l2}{r.status !== 'ok' && r.status !== 'inactive' && <StatusText status={r.status} />}</span>
+          <span className={`v${over ? ' over' : ''}`}>{manShort(r.used)}<small> / {manShort(r.cap)}</small></span>
+          <Bar pct={r.pct} status={r.status} tick={tick} label={`${r.l2} 사용률`} />
+          <span className="s"><span>{stats ? `12개월 평균 ${manShort(stats.avg)}` : r.topL3 ? `${r.topL3} ${r.count}건` : `${r.count}건`}</span><span>{r.pct}%</span></span>
+        </button>
+      ) : (
+        <button className="press crow" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="n">{r.l2}</span>
+          <span className="v plain">{r.used ? won(r.used) : '-'}</span>
+          <span className="s"><span>{r.count ? `${r.count}건${r.topL3 ? ` · ${r.topL3}` : ''}` : '이번 달 없음'}</span><span className="ref">{r.cap ? `예상 ${manShort(r.cap)}` : ''}</span></span>
+        </button>
+      )}
       {open && (
         <div className="detail num">
           {stats && (
@@ -55,9 +66,14 @@ export function Budget() {
   const capSum = (rows: BudgetRow[]) => rows.reduce((a, r) => a + r.cap, 0);
   const fixed = group('고정비');
   const child = group('아이생활비');
+  const tax = group('세금');
+  const txs = useApp((x) => x.txs);
+  const year = s.period.end.slice(0, 4);
+  const taxYear = txs.filter((t) => t.status === 'confirmed' && t.l1 === '세금' && kstDate(t.occurredAt).startsWith(year)).reduce((a, t) => a + t.amount, 0);
 
   return (
     <>
+      <div className="stickytop">
       <header className="top">
         <h1 className="title">이번 달</h1>
         <span className="date num">{monthLabel(s.period.key)} · {sm}/{sd} ~ {em}/{ed} · {s.elapsed}/{s.days}일</span>
@@ -71,14 +87,18 @@ export function Budget() {
         </div>
         <div className="vrow"><span><b>{manShort(v.used)}</b> / {manShort(v.cap)}</span><span>세로선 = 오늘까지 기준</span></div>
       </section>
+      </div>
       <Section title="변동비" aside="위험한 순 · 누르면 상세">
-        {group('변동비').map((r) => <Row key={r.l2} r={r} tick={s.tickPct} />)}
+        {group('변동비').map((r) => <Row key={r.l2} r={r} tick={s.tickPct} period={s.period} />)}
       </Section>
-      <Section title="고정비" aside={`${manShort(sum(fixed))} / ${manShort(capSum(fixed))}`}>
-        {fixed.map((r) => <Row key={r.l2} r={r} />)}
+      <Section title="고정비" aside={`현황 · 합계 ${manShort(sum(fixed))}`}>
+        {fixed.map((r) => <Row key={r.l2} r={r} period={s.period} />)}
       </Section>
       <Section title="아이생활비" aside={`${manShort(sum(child))} / ${manShort(capSum(child))}`}>
-        {child.map((r) => <Row key={r.l2} r={r} />)}
+        {child.map((r) => <Row key={r.l2} r={r} period={s.period} />)}
+      </Section>
+      <Section title="세금" aside={`현황 · ${year}년 누적 ${manShort(taxYear)}`}>
+        {tax.map((r) => <Row key={r.l2} r={r} period={s.period} />)}
       </Section>
     </>
   );

@@ -2,9 +2,19 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import type { LearnedRule } from '../domain/classify/merchant-rules';
 import { normalizeMerchant } from '../domain/classify/merchant-rules';
+import { pruneHistory } from '../domain/analysis';
+import { budgetMonthOf } from '../domain/period';
 import type { Category } from '../domain/sms/types';
-import { buildDemoTxs, demoCaps, type AppTx } from '../data/demo';
+import { kstDate, kstEpoch } from '../domain/time';
+import { buildDemoHistory, buildDemoTxs, demoCaps, type AppTx } from '../data/demo';
 import type { BudgetCap } from '../domain/summary';
+
+/** 직접 입력: 급여(나/배우자)·상여금·대출 이자·세금. date는 'YYYY-MM-DD'. */
+export type Entry =
+  | { type: 'salary'; who: 'me' | 'spouse'; amount: number; date: string }
+  | { type: 'bonus'; amount: number; date: string; memo?: string }
+  | { type: 'interest'; loanId: string; amount: number; date: string }
+  | { type: 'tax'; l2: string; amount: number; date: string; memo?: string };
 
 export type AppState = {
   today: string;
@@ -13,13 +23,29 @@ export type AppState = {
   learned: LearnedRule[];
   classify: (id: string, c: Category) => void;
   ignore: (id: string) => void;
+  addEntry: (e: Entry) => void;
 };
 
-/** 데모 상태. 실제 앱에서는 기기 DB 어댑터(src/data/adapter)로 교체한다. */
+let entrySeq = 0;
+function entryToTx(e: Entry): AppTx {
+  const [y, m, d] = e.date.split('-').map(Number) as [number, number, number];
+  const base = {
+    id: `entry-${Date.now()}-${entrySeq++}`, kind: 'manual' as const, source: 'manual' as const, amount: e.amount,
+    status: 'confirmed' as const, occurredAt: kstEpoch(y, m, d, 12), timeSource: 'received' as const,
+  };
+  switch (e.type) {
+    case 'salary': return { ...base, direction: 'in', inCategory: e.who === 'me' ? '월급-나' : '월급-남편' };
+    case 'bonus': return { ...base, direction: 'in', inCategory: '성과급', memo: e.memo };
+    case 'interest': return { ...base, direction: 'out', l1: '고정비', l2: '대출이자', loanId: e.loanId };
+    case 'tax': return { ...base, direction: 'out', l1: '세금', l2: e.l2, memo: e.memo };
+  }
+}
+
+/** 데모 상태. 실제 앱에서는 기기 DB 어댑터(src/data/adapter)로 교체한다. 5년보다 오래된 기록은 정리한다. */
 export function createAppStore(today: string) {
   return createStore<AppState>()((set) => ({
     today,
-    txs: buildDemoTxs(today),
+    txs: pruneHistory([...buildDemoTxs(today), ...buildDemoHistory(today)], today),
     caps: demoCaps,
     learned: [],
     classify: (id, c) => set((s) => {
@@ -36,6 +62,15 @@ export function createAppStore(today: string) {
       return { txs, learned };
     }),
     ignore: (id) => set((s) => ({ txs: s.txs.map((t) => (t.id === id ? { ...t, status: 'ignored' as const } : t)) })),
+    addEntry: (e) => set((s) => {
+      let txs = s.txs;
+      if (e.type === 'interest') {
+        // 같은 대출의 같은 예산 월 이자는 하나만
+        const key = budgetMonthOf(e.date).key;
+        txs = txs.filter((t) => !(t.loanId === e.loanId && t.l2 === '대출이자' && budgetMonthOf(kstDate(t.occurredAt)).key === key));
+      }
+      return { txs: [entryToTx(e), ...txs].sort((a, b) => b.occurredAt - a.occurredAt) };
+    }),
   }));
 }
 

@@ -3,11 +3,13 @@ import { kstParts, ym } from '../time';
 import type { ParsedSms, ProcessedSms } from '../sms/types';
 import { TELECOM } from './merchant-rules';
 
+/** 도시가스 회사(상대방 이름). 실제 문자 상대방이 다르면 여기에 추가. */
+const GAS = /가스|삼천리|예스코|코원에너지|대륜이엔에스|귀뚜라미에너지/;
 const INSURANCE = /생명|생\d|생ㅇ|손해|손보|손ㅇ|손\d|화재|해상|라이프|보험/;
 
 type BankResult = Omit<ProcessedSms, keyof ParsedSms>;
 
-/** 우리은행 문자 분류(CLAUDE.md §3.1). 아이 이름 → 아이생활비, 공과금통장 출금 → 고정비/공과금. */
+/** 우리은행 문자 분류(CLAUDE.md §3.1). 아이 이름 → 아이생활비, 가스 → 관리비/가스요금, 공과금통장 출금 → 고정비/공과금. */
 export function classifyBank(p: ParsedSms, cfg: DomainConfig): BankResult {
   if (p.kind !== 'bank_withdrawal') return { status: 'needs_review' };
   const cp = p.counterparty ?? '';
@@ -23,6 +25,9 @@ export function classifyBank(p: ParsedSms, cfg: DomainConfig): BankResult {
     }
     return { status: 'needs_review', account, l1: '아이생활비', l2: '용돈' };
   }
+
+  // 가스요금은 어느 계좌에서 나가든 관리비(아파트관리비와 함께 본다)
+  if (GAS.test(cp)) return { status: 'confirmed', account, l1: '고정비', l2: '관리비', l3: '가스요금' };
 
   if (account === 'utility') {
     const loan = cfg.loans.find((l) => l.interestMatch?.some((k) => cp.includes(k)));

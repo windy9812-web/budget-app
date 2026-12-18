@@ -1,4 +1,8 @@
-import { ChevronRight, Inbox, Percent } from 'lucide-react';
+import { Banknote, ChevronRight, CircleCheck, Gift, Landmark, Percent, type LucideIcon } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { budgetMonthOf } from '../domain/period';
+import { monthTodo } from '../state/todo';
+import { EntrySheet, type EntryType } from './EntrySheet';
 import { koreanWon, manShort } from '../domain/money';
 import { worstStatus, type Status } from '../domain/status';
 import { demoAssets } from '../data/demo';
@@ -13,12 +17,23 @@ export function Home({ go }: { go: (t: Tab) => void }) {
   const s = useSummary();
   const a = useAssets();
   const v = s.variable;
-  const manualInterest = demoAssets.loans.filter((l) => l.interestSource === 'manual').length;
+  const txs = useApp((x) => x.txs);
+  const manualIds = demoAssets.loans.filter((l) => l.interestSource === 'manual').map((l) => l.id);
+  const todo = useMemo(() => monthTodo(txs, budgetMonthOf(today), manualIds), [txs, today]);
+  const [sheet, setSheet] = useState<EntryType | null>(null);
+  const salaryLeft = (todo.salary.me.done ? 0 : 1) + (todo.salary.spouse.done ? 0 : 1);
+  const items: { type: EntryType; icon: LucideIcon; title: string; sub: string; left: number; doneText?: string }[] = [
+    { type: 'salary', icon: Banknote, title: '급여', sub: `나 ${todo.salary.me.done ? '입력됨' : '미입력'} · 배우자 ${todo.salary.spouse.done ? '입력됨' : '미입력'}`, left: salaryLeft },
+    { type: 'bonus', icon: Gift, title: '상여금', sub: todo.bonus.count ? `이번 달 ${todo.bonus.count}건 ${manShort(todo.bonus.total)}` : '받은 날 입력', left: 0, doneText: todo.bonus.count ? '입력됨' : undefined },
+    { type: 'interest', icon: Percent, title: '대출 이자', sub: `문자로 안 오는 이자 ${manualIds.length}건`, left: todo.interest.pending.length },
+    { type: 'tax', icon: Landmark, title: '세금', sub: todo.tax.count ? `이번 달 ${todo.tax.count}건 ${manShort(todo.tax.total)}` : '낸 날 입력', left: 0, doneText: todo.tax.count ? '입력됨' : undefined },
+  ];
   const overall: Status = worstStatus([...s.alarms.map((r) => r.status), a.pace.status === 'info' ? 'ok' : a.pace.status]);
   const over = v.used >= v.cap;
 
   return (
     <>
+      <div className="stickytop">
       <header className="top">
         <span className="date">{longDate(today)} · {monthLabel(s.period.key)} {s.elapsed}/{s.days}일</span>
         <span className="pill num" aria-label={`위험 ${s.counts.alarm}건, 주의 ${s.counts.warn}건`}>
@@ -51,6 +66,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           </div>
         )}
       </section>
+      </div>
 
       <Section title="목표 계기판" aside={`은퇴까지 D-${a.retireDays.toLocaleString('ko-KR')}`}>
         <button className="press gauge" onClick={() => go('goals')}>
@@ -73,22 +89,19 @@ export function Home({ go }: { go: (t: Tab) => void }) {
         </button>
       </Section>
 
-      <Section title="할 일" aside={`${(s.reviewCount > 0 ? 1 : 0) + (manualInterest > 0 ? 1 : 0)}건`}>
-        {s.reviewCount > 0 ? (
-          <button className="press todo" onClick={() => go('inbox')}>
-            <span className="ico"><Inbox className="i" aria-hidden /></span>
-            <span className="t">분류 대기<small>모르는 가맹점·계좌 출금</small></span>
-            <span className="c num">{s.reviewCount}</span><ChevronRight className="i chev" aria-hidden />
+      <Section title="할 일 · 직접 입력" aside={todo.pendingCount ? `남은 ${todo.pendingCount}건` : '이번 달 완료'}>
+        {items.map(({ type, icon: Icon, title, sub, left, doneText }) => (
+          <button key={type} className="press todo" onClick={() => setSheet(type)}>
+            <span className="ico"><Icon className="i" aria-hidden /></span>
+            <span className="t">{title}<small>{sub}</small></span>
+            {left > 0 ? <span className="c todo-left num">{left}건 남음</span>
+              : (type === 'salary' || type === 'interest' || doneText) ? <span className="c done"><CircleCheck className="i" aria-hidden />{doneText ?? '완료'}</span>
+              : <span className="c todo-left">입력</span>}
+            <ChevronRight className="i chev" aria-hidden />
           </button>
-        ) : (
-          <div className="todo"><span className="ico"><Inbox className="i" aria-hidden /></span><span className="t">분류 대기 없음<small>새 문자가 오면 자동으로 분류해요</small></span></div>
-        )}
-        <button className="press todo" onClick={() => go('inbox')}>
-          <span className="ico"><Percent className="i" aria-hidden /></span>
-          <span className="t">대출 이자 입력<small>문자로 안 오는 이자 {manualInterest}건</small></span>
-          <span className="c num">{manualInterest}</span><ChevronRight className="i chev" aria-hidden />
-        </button>
+        ))}
       </Section>
+      {sheet && <EntrySheet type={sheet} onClose={() => setSheet(null)} />}
     </>
   );
 }

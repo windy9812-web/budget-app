@@ -9,7 +9,16 @@ import { processSms } from '../domain/sms/route';
 import type { ProcessedSms } from '../domain/sms/types';
 import { kstEpoch } from '../domain/time';
 
-export type AppTx = ProcessedSms & { id: string; raw: string; cancel?: boolean };
+/** 앱 거래: 문자에서 온 것(source=sms) + 직접 입력(급여·상여금·이자·세금, source=manual). */
+export type AppTx = Omit<ProcessedSms, 'kind'> & {
+  kind: ProcessedSms['kind'] | 'manual';
+  id: string;
+  source: 'sms' | 'manual';
+  raw?: string;
+  cancel?: boolean;
+  inCategory?: string;
+  memo?: string;
+};
 
 export const demoConfig: DomainConfig = {
   salaryDay: 21,
@@ -38,8 +47,13 @@ export const demoCaps: BudgetCap[] = [
   { l1: '변동비', l2: '문화', cap: 50_000 },
   { l1: '변동비', l2: '기타', cap: 90_000 },
   { l1: '고정비', l2: '공과금', cap: 1_000_000 },
-  { l1: '고정비', l2: '아파트관리비', cap: 350_000 },
+  { l1: '고정비', l2: '관리비', cap: 450_000 },
+  { l1: '고정비', l2: '대출이자', cap: 0 },
   { l1: '아이생활비', l2: '용돈', cap: 100_000 },
+  { l1: '세금', l2: '재산세', cap: 0 },
+  { l1: '세금', l2: '자동차세', cap: 0 },
+  { l1: '세금', l2: '종합소득세', cap: 0 },
+  { l1: '세금', l2: '기타 세금', cap: 0 },
 ];
 
 /** 12개월 통계(데모): 예산 화면의 '12개월 평균' 근거 줄. */
@@ -88,7 +102,7 @@ export function buildDemoTxs(today: string): AppTx[] {
   let acc = 1_000_000;
   const push = (sender: string, text: string, receivedAt: number) => {
     const p = processSms({ sender, text, receivedAt }, demoConfig);
-    out.push({ ...p, id: `demo-${seq++}`, raw: text, cancel: p.kind === 'card_cancel' });
+    out.push({ ...p, id: `demo-${seq++}`, source: 'sms', raw: text, cancel: p.kind === 'card_cancel' });
   };
   const card = (merchant: string, amount: number, t: number) => {
     acc += amount;
@@ -156,3 +170,58 @@ export const demoAssets = {
     { name: 'B오피스텔', marketValue: 120_000_000, deposit: 10_000_000 },
   ],
 };
+
+/** 세금 항목(현황만 보는 항목). */
+export const TAX_TYPES = ['재산세', '자동차세', '종합소득세', '기타 세금'];
+
+// 과거 기록 생성용 월평균(가짜). 관리비는 겨울에 가스요금으로 오른다.
+const HISTORY_BASE: [BudgetCap['l1'], string, number, string][] = [
+  ['변동비', '마트', 470_000, '이마트 OO점'], ['변동비', '카페&외식', 280_000, '스타벅스OO점'], ['변동비', '배달', 130_000, '우아한형제들'],
+  ['변동비', '쇼핑', 230_000, '네이버파이낸'], ['변동비', '편의점', 65_000, '씨유(CU)OO점'], ['변동비', '주유', 185_000, '현대오일뱅크OO'],
+  ['변동비', '교통', 60_000, '티머니개인택'], ['변동비', '의료', 45_000, 'OO약국'], ['변동비', '문화', 25_000, '교보문고OO'],
+  ['고정비', '공과금', 940_000, '공과금통장 출금'], ['고정비', '관리비', 330_000, '아파트관리비'], ['아이생활비', '용돈', 100_000, '홍길동'],
+];
+
+/**
+ * 과거 5년(+2개월, 보관 기간 밖 기록 포함 → 정리 규칙 시연)의 가짜 기록.
+ * 예산 월마다 항목별 합계 1건 + 급여·상여금·세금 직접 입력분.
+ */
+export function buildDemoHistory(today: string): AppTx[] {
+  const cur = budgetMonthOf(today, demoConfig.salaryDay);
+  const [cy, cm] = cur.key.split('-').map(Number) as [number, number];
+  const rand = rng(5_2026);
+  const out: AppTx[] = [];
+  let seq = 0;
+  const add = (y: number, m: number, d: number, amount: number, extra: Partial<AppTx>) => {
+    out.push({
+      id: `hist-${seq++}`, kind: 'manual', source: 'manual', amount, direction: 'out', status: 'confirmed',
+      occurredAt: kstEpoch(y, m, d, 12), timeSource: 'received', ...extra,
+    });
+  };
+  for (let back = 61; back >= 1; back--) {
+    const t = cy * 12 + (cm - 1) - back;
+    const y = Math.floor(t / 12), m = (t % 12) + 1; // 예산 월 시작월(21일~)
+    const yearsAgo = back / 12;
+    const growth = 1 - yearsAgo * 0.025; // 물가: 과거일수록 조금 적게
+    const winter = m === 12 || m === 1 || m === 2;
+    for (const [l1, l2, base, merchant] of HISTORY_BASE) {
+      let v = base * growth * (0.75 + rand() * 0.5);
+      if (l2 === '관리비' && winter) v *= 1.45;
+      if (l2 === '배달' && back < 18) v *= 1.25; // 최근 1년 반 배달 증가(변화 시연)
+      if (l2 === '용돈') v = base;
+      const amount = Math.round(v / 100) * 100;
+      add(y, m, 21 + Math.floor(rand() * 7), amount, {
+        l1, l2, l3: l2 === '관리비' ? (winter ? '가스요금' : '아파트관리비') : undefined,
+        merchant: l1 === '변동비' ? merchant : undefined, counterparty: l1 !== '변동비' ? merchant : undefined,
+      });
+    }
+    const raise = Math.floor((61 - back) / 12) * 0.03;
+    add(y, m, 21, Math.round(6_800_000 * (1 + raise) / 1000) * 1000, { direction: 'in', inCategory: '월급-나' });
+    add(y, m, 21, Math.round(6_200_000 * (1 + raise) / 1000) * 1000, { direction: 'in', inCategory: '월급-남편' });
+    if (m === 12 || m === 6) add(y, m, 24, Math.round(9_000_000 * (1 + raise) / 10_000) * 10_000, { direction: 'in', inCategory: '성과급' });
+    if (m === 6 || m === 12) add(y, m, 30 - 2, 230_000, { l1: '세금', l2: '자동차세' });
+    if (m === 6 || m === 8) add(y, m, 30 - 1, 410_000, { l1: '세금', l2: '재산세' });
+    if (m === 4) add(y, m, 30 - 3, 280_000, { l1: '세금', l2: '종합소득세' });
+  }
+  return out;
+}

@@ -108,3 +108,14 @@ describe('우리은행 출금 분류', () => {
     expect(r.balance).toBe(2_000_000);
   });
 });
+
+describe('가스요금 → 관리비', () => {
+  const bank = (who: string, tail: string) => processSms({ sender: '15885000', receivedAt: DEFAULT_RECEIVED, text: `[Web발신]\n우리 12/10 09:00\n*${tail}\n출금 50,000원\n${who}\n잔액 1,000원` }, cfg);
+  it('공과금통장이 아닌 계좌에서 나가도 가스요금은 관리비', () => {
+    expect([bank('서울도시가스', '999999').l2, bank('서울도시가스', '999999').l3, bank('서울도시가스', '999999').status]).toEqual(['관리비', '가스요금', 'confirmed']);
+  });
+  it('가스사 이름(삼천리·예스코)도 인식', () => {
+    expect(bank('삼천리', '000000').l3).toBe('가스요금');
+    expect(bank('예스코', '000000').l3).toBe('가스요금');
+  });
+});

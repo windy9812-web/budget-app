@@ -5,7 +5,8 @@ export type SmsKind =
   | 'bank_withdrawal' | 'bank_deposit' | 'unknown' | 'not_tracked';
 
 export type TxStatus = 'confirmed' | 'needs_review' | 'ignored';
-export type L1 = '고정비' | '변동비' | '아이생활비';
+/** 생활비 대분류 + 세금(출금 분류 '세금'을 같은 방식으로 집계). */
+export type L1 = '고정비' | '변동비' | '아이생활비' | '세금';
 
 export type Category = { l1: L1; l2: string; l3?: string };
 

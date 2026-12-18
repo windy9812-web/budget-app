@@ -81,6 +81,7 @@ export function Plan() {
 
   return (
     <>
+      <div className="stickytop">
       <header className="top"><h1 className="title">은퇴까지</h1><span className="date num">{ymLabel(demoAssets.retireMonth)} · D-{a.retireDays.toLocaleString('ko-KR')}</span></header>
       <section className="verdict num">
         <div className="q">은퇴 목표 페이스 (상환 + 저축)</div>
@@ -91,6 +92,7 @@ export function Plan() {
           <div className="row"><StatusText status={p.status} text={p.status === 'info' ? `${ymLabel(from)} 상환 재개 전 · 목돈 준비 중` : undefined} /></div>
         </div>
       </section>
+      </div>
 
       <Section title="누적 계획 vs 예상" aside={<button className="linkbtn" onClick={() => setTable(!table)}>{table ? '그래프로 보기' : '표로 보기'}</button>}>
         {table ? (

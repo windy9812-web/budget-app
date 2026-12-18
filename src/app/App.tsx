@@ -1,4 +1,4 @@
-import { ChartLine, House, Inbox as InboxIcon, Target, Wallet, type LucideIcon } from 'lucide-react';
+import { ChartColumn, ChartLine, House, Inbox as InboxIcon, Target, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '../state/store';
 import { Home } from '../features/Home';
@@ -6,12 +6,14 @@ import { Budget } from '../features/Budget';
 import { Inbox } from '../features/Inbox';
 import { Goals } from '../features/Goals';
 import { Plan } from '../features/Plan';
+import { Analysis } from '../features/Analysis';
 
-export type Tab = 'home' | 'budget' | 'inbox' | 'goals' | 'plan';
+export type Tab = 'home' | 'budget' | 'inbox' | 'analysis' | 'goals' | 'plan';
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: '홈', icon: House },
   { id: 'budget', label: '예산', icon: Wallet },
   { id: 'inbox', label: '분류', icon: InboxIcon },
+  { id: 'analysis', label: '분석', icon: ChartColumn },
   { id: 'goals', label: '목표', icon: Target },
   { id: 'plan', label: '계획', icon: ChartLine },
 ];
@@ -37,6 +39,7 @@ export function App() {
         {tab === 'home' && <Home go={go} />}
         {tab === 'budget' && <Budget />}
         {tab === 'inbox' && <Inbox />}
+        {tab === 'analysis' && <Analysis />}
         {tab === 'goals' && <Goals />}
         {tab === 'plan' && <Plan />}
         <p className="foot">데모 · 가짜 데이터 · 기기 밖으로 데이터를 보내지 않습니다</p>

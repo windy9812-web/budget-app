@@ -23,3 +23,30 @@ describe('앱 상태: 1탭 분류와 학습', () => {
     expect(s.getState().txs.find((x) => x.id === t.id)!.l2).toBe('마트');
   });
 });
+
+describe('직접 입력(급여·상여금·이자·세금)', () => {
+  it('입력하면 확정 거래로 추가된다', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().addEntry({ type: 'salary', who: 'spouse', amount: 6_500_000, date: '2026-11-21' });
+    s.getState().addEntry({ type: 'tax', l2: '자동차세', amount: 230_000, date: '2026-12-16' });
+    const added = s.getState().txs.filter((t) => t.source === 'manual' && t.occurredAt >= Date.parse('2026-11-21T00:00:00+09:00'));
+    expect(added.find((t) => t.inCategory === '월급-남편')).toMatchObject({ amount: 6_500_000, direction: 'in', status: 'confirmed' });
+    expect(added.find((t) => t.l1 === '세금')).toMatchObject({ l2: '자동차세', amount: 230_000, direction: 'out' });
+  });
+  it('같은 대출의 같은 달 이자는 한 번만(다시 입력하면 바꾼다)', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().addEntry({ type: 'interest', loanId: 'me-bank', amount: 190_000, date: '2026-12-10' });
+    s.getState().addEntry({ type: 'interest', loanId: 'me-bank', amount: 195_000, date: '2026-12-12' });
+    const list = s.getState().txs.filter((t) => t.loanId === 'me-bank' && t.occurredAt >= Date.parse('2026-11-21T00:00:00+09:00'));
+    expect(list.map((t) => t.amount)).toEqual([195_000]);
+  });
+});
+
+describe('5년 보관', () => {
+  it('데모 기록은 60개 예산 월 이내만 남는다', () => {
+    const s = createAppStore('2026-12-18');
+    const oldest = Math.min(...s.getState().txs.map((t) => t.occurredAt));
+    expect(oldest).toBeGreaterThanOrEqual(Date.parse('2021-12-21T00:00:00+09:00'));
+    expect(oldest).toBeLessThan(Date.parse('2022-01-21T00:00:00+09:00'));
+  });
+});

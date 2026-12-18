@@ -8,14 +8,19 @@ import type { L1, TxStatus } from './sms/types';
 export type BudgetTx = {
   id: string; occurredAt: number; amount: number; direction: 'in' | 'out'; status: TxStatus;
   l1?: L1; l2?: string; l3?: string; cancel?: boolean;
+  /** 입금 분류(수동 입력): 월급-나 / 월급-남편 / 성과급 / 기타 */
+  inCategory?: string;
 };
 export type BudgetCap = { l1: L1; l2: string; cap: number };
 
 export type BudgetRow = {
   l1: L1; l2: string; used: number; cap: number; count: number; pct: number; status: Status; topL3?: string;
+  /** false = 현황만 보는 항목(고정비·세금): 상태 판정·알람에서 뺀다. */
+  monitored: boolean;
 };
 
-const KIND: Record<L1, BudgetKind> = { 변동비: 'variable', 고정비: 'fixed', 아이생활비: 'child' };
+const KIND: Record<L1, BudgetKind> = { 변동비: 'variable', 고정비: 'fixed', 아이생활비: 'child', 세금: 'fixed' };
+const MONITORED: Record<L1, boolean> = { 변동비: true, 아이생활비: true, 고정비: false, 세금: false };
 const RANK: Record<Status, number> = { alarm: 4, warn: 3, info: 2, ok: 1, inactive: 0 };
 const byRisk = (a: BudgetRow, b: BudgetRow) => RANK[b.status] - RANK[a.status] || b.pct - a.pct;
 const pctOf = (used: number, cap: number) => (cap > 0 ? Math.floor((used * 100) / cap) : used > 0 ? 100 : 0);
@@ -50,20 +55,22 @@ export function summarizeBudget(a: { txs: BudgetTx[]; caps: BudgetCap[]; period:
     const topL3 = u && [...u.l3].sort((x, y) => y[1] - x[1])[0]?.[0];
     return {
       l1: c.l1, l2: c.l2, used: sum, cap: c.cap, count: u?.count ?? 0, pct: pctOf(sum, c.cap),
-      status: budgetStatus({ used: sum, cap: c.cap, kind: KIND[c.l1], elapsed, days: period.days }), topL3,
+      status: MONITORED[c.l1] ? budgetStatus({ used: sum, cap: c.cap, kind: KIND[c.l1], elapsed, days: period.days }) : 'ok',
+      topL3, monitored: MONITORED[c.l1],
     };
   });
-  const order: L1[] = ['변동비', '고정비', '아이생활비'];
+  const order: L1[] = ['변동비', '고정비', '아이생활비', '세금'];
   rows.sort((x, y) => order.indexOf(x.l1) - order.indexOf(y.l1) || byRisk(x, y));
 
   const vRows = rows.filter((r) => r.l1 === '변동비');
   const vUsed = vRows.reduce((s, r) => s + r.used, 0);
   const vCap = vRows.reduce((s, r) => s + r.cap, 0);
-  const alarms = rows.filter((r) => r.status === 'alarm' || r.status === 'warn').sort(byRisk);
+  const alarms = rows.filter((r) => r.monitored && (r.status === 'alarm' || r.status === 'warn')).sort(byRisk);
+  const totals = Object.fromEntries(order.map((l1) => [l1, rows.filter((r) => r.l1 === l1).reduce((a, r) => a + r.used, 0)])) as Record<L1, number>;
 
   return {
     period, elapsed, days: period.days, tickPct: Math.floor((elapsed * 100) / period.days),
-    rows, alarms, reviewCount,
+    rows, alarms, reviewCount, totals,
     counts: { alarm: alarms.filter((r) => r.status === 'alarm').length, warn: alarms.filter((r) => r.status === 'warn').length },
     variable: {
       used: vUsed, cap: vCap, remaining: Math.max(0, vCap - vUsed), pct: pctOf(vUsed, vCap),
