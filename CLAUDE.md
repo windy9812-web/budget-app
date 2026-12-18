@@ -63,7 +63,7 @@
 
 ### 2.3 대출 (Loan)
 - 기준일(`loansAsOf`) 현재 대출 목록은 `personal.local.json`의 `loans[]`. 상환 완료된 대출도 `status: closed`로 보관(이력·총 상환액 표시용).
-- 필드: `id, owner(me|spouse), lender, product, principal(최초 원금), repaidBeforeTracking, openingBalance, monthlyInterest, rate?, status`
+- 필드: `id, owner(me|spouse), lender, product, principal(최초 원금), repaidBeforeTracking, openingBalance, monthlyInterest, rate?, status, interestMatch?`(이자 출금 문자 상대방 키워드, 예: `약대`)
 - **금리**: 입력값이 없으면 `monthlyInterest × 12 ÷ openingBalance`로 추정하고 UI에 "추정"으로 표시.
 - **이자 납부** 경로는 대출마다 다르다(`interestSource: sms | manual`):
   - `sms`: 공과금통장 출금 문자(예: 보험사 약관대출 이자) → 고정비/공과금/대출이자 + `loanId` 자동 연결.
@@ -317,7 +317,8 @@ tests/
 ```
 
 ## 9. 작업 방식
-- 명령: `npm run dev` / `npm test` / `npm run e2e -- --trace off` / `npm run build`.
+- 명령: `npm test`(v2 도메인 Vitest + v1 node 테스트) / `npm run test:domain` / `npm run typecheck`. 이후 추가: `npm run dev` / `npm run e2e -- --trace off` / `npm run build`.
+- 개발 흐름: `.claude/skills`(Superpowers) — 계획 문서(`docs/superpowers/plans/`) → 실패하는 테스트 → 구현 → 검증.
 - 도메인 로직 변경 → 단위 테스트 먼저. 파서 변경 → 골든 픽스처 전부 통과 확인.
 - UI 변경 → 모바일(Flip6 390×~844)·태블릿 스크린샷으로 확인, 라이트/다크 둘 다.
 - 커밋 메시지는 한국어, 무엇을/왜. 개인 정보가 diff에 없는지 커밋 전 확인.

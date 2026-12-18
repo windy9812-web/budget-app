@@ -42,10 +42,10 @@
 | `src/domain/goals.ts` | 은퇴 목표 필요 페이스·상태 |
 
 ## Tasks
-- [ ] **1. 기반**: tsconfig·vitest·`npm test` / time·period·money + 테스트 (예: 2026-12-20 → `2026-11`, 2026-12-21 → `2026-12`)
-- [ ] **2. 문자 해석**: 3개 어댑터 + route, `tests/fixtures/sms/samples.json` 골든 테스트 전부 통과, 취소·모르는 형식·연도 넘김 테스트
-- [ ] **3. 분류**: 가맹점 사전(§2.5)·학습 규칙 우선·personal `localMerchants`, 은행 출금 분류(보험료/대출이자+loanId/통신비, 아이 용돈 vs 생활비 지원)
-- [ ] **4. 예산**: `budgetStatus`(정상/주의/위험/비활성, 페이스는 변동비만), `monthlyStats`(Avg/Min/Max/중앙값, 제안=평균 만원 반올림), `dailyAllowance`
-- [ ] **5. 대출·목표**: `loanBalance`, `estimatedRateBp`, `repaymentPriority`, `minusAccountView`(쓸 수 있는 돈·부채), `netWorth`, `retirementPace`(정상 ≥100%, 주의 ≥80%, 위험, 상환 중지 기간은 정보)
+- [x] **1. 기반**: tsconfig·vitest·`npm test` / time·period·money + 테스트 (예: 2026-12-20 → `2026-11`, 2026-12-21 → `2026-12`)
+- [x] **2. 문자 해석**: 3개 어댑터 + route, `tests/fixtures/sms/samples.json` 골든 테스트 전부 통과, 취소·모르는 형식·연도 넘김 테스트
+- [x] **3. 분류**: 가맹점 사전(§2.5)·학습 규칙 우선·personal `localMerchants`, 은행 출금 분류(보험료/대출이자+loanId/통신비, 아이 용돈 vs 생활비 지원)
+- [x] **4. 예산**: `budgetStatus`(정상/주의/위험/비활성, 페이스는 변동비만), `monthlyStats`(Avg/Min/Max/중앙값, 제안=평균 만원 반올림), `dailyAllowance`
+- [x] **5. 대출·목표**: `loanBalance`, `estimatedRateBp`, `repaymentPriority`, `minusAccountView`(쓸 수 있는 돈·부채), `netWorth`, `retirementPace`(정상 ≥100%, 주의 ≥80%, 위험, 상환 중지 기간은 정보)
 
 각 작업: 실패하는 테스트 작성 → 실패 확인 → 최소 구현 → 전체 통과 → 개인정보 점검 후 커밋.
