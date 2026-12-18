@@ -1,5 +1,5 @@
 import { ChartColumn, House, Settings as SettingsIcon, Inbox as InboxIcon, Target, Wallet, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../state/store';
 import { Home } from '../features/Home';
 import { Budget } from '../features/Budget';
@@ -35,6 +35,17 @@ export function App() {
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // 탭 막대 실제 높이(글꼴 크기·내비게이션 바에 따라 달라짐)만큼 본문 아래 여백을 둔다
+    const el = navRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const set = () => document.documentElement.style.setProperty('--tabh', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tab, onboarded]);
   const go = (t: Tab | 'setup') => { location.hash = t; window.scrollTo(0, 0); };
 
   if (tab === 'setup') {
@@ -53,7 +64,7 @@ export function App() {
         {tab === 'settings' && <Settings />}
         <p className="foot">{mode === 'demo' ? '데모 · 가짜 데이터 · ' : ''}기기 밖으로 데이터를 보내지 않습니다<br />빌드 {__BUILD__}</p>
       </main>
-      <nav className="tab" aria-label="화면">
+      <nav className="tab" aria-label="화면" ref={navRef}>
         <div className="wrap">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
