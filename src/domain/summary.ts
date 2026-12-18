@@ -49,7 +49,13 @@ export function summarizeBudget(a: { txs: BudgetTx[]; caps: BudgetCap[]; period:
     used.set(key, u);
   }
 
-  const rows: BudgetRow[] = a.caps.map((c) => {
+  // 세금은 종류가 늘 수 있다: 상한 목록에 없는 종류도 줄로 보여준다(상한 0)
+  const caps = [...a.caps];
+  for (const key of used.keys()) {
+    const [l1, l2] = key.split('/') as [L1, string];
+    if (l1 === '세금' && !caps.some((c) => c.l1 === l1 && c.l2 === l2)) caps.push({ l1, l2, cap: 0 });
+  }
+  const rows: BudgetRow[] = caps.map((c) => {
     const u = used.get(`${c.l1}/${c.l2}`);
     const sum = u?.sum ?? 0;
     const topL3 = u && [...u.l3].sort((x, y) => y[1] - x[1])[0]?.[0];

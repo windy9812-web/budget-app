@@ -1,4 +1,5 @@
 import { Banknote, ChevronRight, CircleCheck, Gift, Landmark, Percent, type LucideIcon } from 'lucide-react';
+import { TAX_LABEL } from '../domain/classify/tax-rules';
 import { useMemo, useState } from 'react';
 import { budgetMonthOf } from '../domain/period';
 import { monthTodo } from '../state/todo';
@@ -27,7 +28,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
     { type: 'salary', icon: Banknote, title: '급여', sub: `나 ${todo.salary.me.done ? '입력됨' : '미입력'} · 배우자 ${todo.salary.spouse.done ? '입력됨' : '미입력'}`, left: salaryLeft },
     { type: 'bonus', icon: Gift, title: '상여금', sub: todo.bonus.count ? `이번 달 ${todo.bonus.count}건 ${manShort(todo.bonus.total)}` : '받은 날 입력', left: 0, doneText: todo.bonus.count ? '입력됨' : undefined },
     { type: 'interest', icon: Percent, title: '대출 이자', sub: `문자로 안 오는 이자 ${manualIds.length}건`, left: todo.interest.pending.length },
-    { type: 'tax', icon: Landmark, title: '세금', sub: todo.tax.count ? `이번 달 ${todo.tax.count}건 ${manShort(todo.tax.total)}` : '낸 날 입력', left: 0, doneText: todo.tax.count ? '입력됨' : undefined },
+    { type: 'tax', icon: Landmark, title: TAX_LABEL, sub: todo.tax.count ? `이번 달 ${todo.tax.count}건 ${manShort(todo.tax.total)}` : '낸 날 입력', left: 0, doneText: todo.tax.count ? '입력됨' : undefined },
   ];
   const overall: Status = worstStatus([...s.alarms.map((r) => r.status), a.pace.status === 'info' ? 'ok' : a.pace.status]);
   const over = v.used >= v.cap;

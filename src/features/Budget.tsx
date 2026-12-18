@@ -7,7 +7,8 @@ import { useApp } from '../state/store';
 import { Bar, Section, StatusText, shortDate, monthLabel } from '../ui/kit';
 import { useSummary } from './useSummary';
 import type { AppTx } from '../data/demo';
-import { ReclassifySheet } from './ReclassifySheet';
+import { ReclassifySheet, txName } from './ReclassifySheet';
+import { TAX_LABEL } from '../domain/classify/tax-rules';
 
 function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start: string; end: string } }) {
   const [open, setOpen] = useState(false);
@@ -80,10 +81,13 @@ export function Budget() {
   const capSum = (rows: BudgetRow[]) => rows.reduce((a, r) => a + r.cap, 0);
   const fixed = group('고정비');
   const child = group('아이생활비');
-  const tax = group('세금');
   const txs = useApp((x) => x.txs);
   const year = s.period.end.slice(0, 4);
-  const taxYear = txs.filter((t) => t.status === 'confirmed' && t.l1 === '세금' && kstDate(t.occurredAt).startsWith(year)).reduce((a, t) => a + t.amount, 0);
+  const taxTxs = txs.filter((t) => t.status === 'confirmed' && t.l1 === '세금' && t.direction === 'out' && kstDate(t.occurredAt).startsWith(year))
+    .sort((a, b) => b.occurredAt - a.occurredAt);
+  const taxYear = taxTxs.reduce((a, t) => a + t.amount, 0);
+  const taxByType = [...taxTxs.reduce((m, t) => m.set(t.l2 ?? '기타 세금', (m.get(t.l2 ?? '기타 세금') ?? 0) + t.amount), new Map<string, number>())];
+  const [editTax, setEditTax] = useState<AppTx | null>(null);
 
   return (
     <>
@@ -111,9 +115,21 @@ export function Budget() {
       <Section title="아이생활비" aside={`${manShort(sum(child))} / ${manShort(capSum(child))}`}>
         {child.map((r) => <Row key={r.l2} r={r} period={s.period} />)}
       </Section>
-      <Section title="세금" aside={`현황 · ${year}년 누적 ${manShort(taxYear)}`}>
-        {tax.map((r) => <Row key={r.l2} r={r} period={s.period} />)}
+      <Section title={TAX_LABEL} aside={`${year}년 누적 ${manShort(taxYear)}`}>
+        {taxTxs.length ? (
+          <>
+            <p className="taxsum num">{taxByType.map(([k, v]) => `${k} ${manShort(v)}`).join(' · ')}</p>
+            {taxTxs.map((t) => (
+              <button key={t.id} className="press fixrow num" onClick={() => setEditTax(t)} aria-label={`${txName(t)} 종류 고치기`}>
+                <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {t.l2} · {t.source === 'sms' ? '문자 자동' : '직접 입력'}</small></span>
+                <span className="v">{won(t.amount)}</span>
+              </button>
+            ))}
+            <p className="txhint" style={{ padding: '0 16px 12px' }}>누르면 종류(재산세·토지세 등)를 고칠 수 있어요. 문자가 없는 건 홈 '할 일'에서 입력해요.</p>
+          </>
+        ) : <div className="empty"><div>{year}년에 낸 {TAX_LABEL}이 없어요.</div><small>시·구청 납부, 경찰청 범칙금 문자는 자동으로 기록돼요. 그 밖의 건 홈 '할 일'에서 입력해요.</small></div>}
       </Section>
+      {editTax && <ReclassifySheet t={editTax} onClose={() => setEditTax(null)} />}
     </>
   );
 }

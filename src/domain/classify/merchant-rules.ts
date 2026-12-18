@@ -1,4 +1,5 @@
 import type { Category } from '../sms/types';
+import { taxCategory } from './tax-rules';
 
 /** 사용자가 수정해서 학습된 규칙: 정규화한 가맹점명이 match로 시작하면 적용. */
 export type LearnedRule = Category & { match: string };
@@ -68,6 +69,8 @@ export function classifyMerchant(
   const name = normalizeMerchant(merchant);
   const learned = opts.learned?.find((r) => name.startsWith(normalizeMerchant(r.match)));
   if (learned) return { l1: learned.l1, l2: learned.l2, l3: learned.l3, source: 'learned' };
+  const tax = taxCategory(merchant, 'card');
+  if (tax) return { l1: '세금', l2: tax, source: 'default' };
   for (const [l2, names] of Object.entries(opts.localMerchants ?? {})) {
     const hit = names?.find((n) => name.includes(normalizeMerchant(n)));
     if (hit) return { l1: '변동비', l2, l3: hit, source: 'local' };

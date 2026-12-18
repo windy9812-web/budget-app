@@ -1,8 +1,9 @@
 import type { AppState } from '../state/store';
 import { demoProfile } from './demo';
+import { taxCategory } from '../domain/classify/tax-rules';
 
 /** 기기에 저장하는 형식의 버전. 형식이 바뀌면 올리고 parseSnapshot에 이전(migration) 규칙을 둔다. */
-export const SNAPSHOT_VERSION = 2;
+export const SNAPSHOT_VERSION = 3;
 
 export const PERSISTED_KEYS = ['txs', 'caps', 'learned', 'capHistory', 'minusBalance', 'minusHistory', 'repayments', 'profile', 'onboarded'] as const;
 export type Persisted = Pick<AppState, (typeof PERSISTED_KEYS)[number]>;
@@ -35,16 +36,30 @@ export function renameL2<T>(xs: T[]): T[] {
   });
 }
 
+/**
+ * v2 → v3(한 번만): 세금&범칙금 자동 분류가 생기기 전에 저장된 문자 거래 중 세금·범칙금으로 보이는 것을 옮긴다.
+ * 무시한 거래와 이미 세금인 거래는 그대로 둔다.
+ */
+export function moveTaxTxs<T>(txs: T[]): T[] {
+  return txs.map((t) => {
+    if (!isObj(t) || t.source !== 'sms' || t.direction !== 'out' || t.status === 'ignored' || t.l1 === '세금') return t;
+    const name = typeof t.merchant === 'string' ? t.merchant : typeof t.counterparty === 'string' ? t.counterparty : '';
+    const l2 = taxCategory(name, typeof t.merchant === 'string' ? 'card' : 'bank');
+    return l2 ? { ...t, l1: '세금', l2, l3: undefined, status: 'confirmed' } : t;
+  });
+}
+
 /** 읽은 저장본을 검사한다. 모양이 틀리거나 모르는 버전이면 null(덮어쓰지 말 것). v1은 데모 프로필로 이전. */
 export function parseSnapshot(raw: unknown): Persisted | null {
   if (!isObj(raw) || !isObj(raw.data)) return null;
   let d = raw.data;
   if (raw.v === 1) d = { ...d, profile: demoProfile, onboarded: true };
-  else if (raw.v !== SNAPSHOT_VERSION) return null;
+  else if (raw.v !== 2 && raw.v !== SNAPSHOT_VERSION) return null;
   if (!isArr(d.txs) || !isArr(d.caps) || !isArr(d.learned) || !isArr(d.capHistory) || !isArr(d.minusHistory) || !isArr(d.repayments)) return null;
   if (typeof d.minusBalance !== 'number' || !Number.isInteger(d.minusBalance)) return null;
   if (typeof d.onboarded !== 'boolean' || !isProfile(d.profile)) return null;
   if (!isTxList(d.txs)) return null;
+  if (raw.v !== SNAPSHOT_VERSION) d = { ...d, txs: moveTaxTxs(d.txs as unknown[]) };
   d = { ...d, txs: renameL2(d.txs as unknown[]), caps: renameL2(d.caps as unknown[]), learned: renameL2(d.learned as unknown[]), capHistory: renameL2(d.capHistory as unknown[]) };
   return d as unknown as Persisted;
 }

@@ -174,7 +174,7 @@ export function Analysis() {
 
       <Section title="연도별 합계" aside="단위 만원">
         <table className="tbl num">
-          <thead><tr><th>연도</th><th>변동비</th><th>고정비</th><th>세금</th><th>수입</th></tr></thead>
+          <thead><tr><th>연도</th><th>변동비</th><th>고정비</th><th>세금&범칙금</th><th>수입</th></tr></thead>
           <tbody>
             {years.map((y) => (
               <tr key={y.year}><td>{y.year}{y.months < 12 && <small style={{ color: 'var(--ink-3)', display: 'block', fontSize: 11 }}>{y.months}개월</small>}</td>

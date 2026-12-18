@@ -307,6 +307,17 @@
         "l3": "주차·통행료",
         "status": "confirmed"
       }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-09-11T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n393,000원 일시불\n09/11 10:00\n지자체세입금 (카카\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l1": "세금",
+        "l2": "기타 세금",
+        "status": "confirmed"
+      }
     }
   ],
   "samsung-card": [
@@ -496,6 +507,39 @@
       "expected": {
         "kind": "bank_withdrawal",
         "amount": 153000
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-07-23T12:00:00+09:00",
+      "text": "[Web발신]\n우리 07/23 03:10\n*000000\n출금 38,000원\n서울(재산세)\n잔액 1,000,000원",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "l1": "세금",
+        "l2": "재산세",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-07-23T12:00:00+09:00",
+      "text": "[Web발신]\n[우리은행] *000000 07/15 07:55 인터넷뱅킹 출금 32,000원 경찰청_홍길동",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "l1": "세금",
+        "l2": "범칙금·과태료",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-07-23T12:00:00+09:00",
+      "text": "[Web발신]\n[우리은행] *000000 07/15 07:55 인터넷뱅킹 출금 40,000원 테스트서북구（홍길동）",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "l1": "세금",
+        "l2": "기타 세금",
+        "status": "confirmed"
       }
     }
   ]
