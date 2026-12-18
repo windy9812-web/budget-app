@@ -75,11 +75,6 @@ export function Goals() {
         ) : (
           <div className="row2"><button className="btn" onClick={openMinus}>현재 잔액 입력</button></div>
         )}
-        {minusHistory.slice(0, 3).map((h, i) => (
-          <div className="loan num" key={i}><span className="n" style={{ fontWeight: 500 }}>{h.date.slice(5).replace('-', '/')} 입력</span>
-            <span className="v">{signedMan(h.to)}</span><span className="s">이전 {signedMan(h.from)}</span><span /></div>
-        ))}
-        <div className="loan num"><span className="n">다음 입금</span><span className="v">{m.nextInflow.date.slice(5).replace('-', '/')}</span><span className="s">{m.nextInflow.label}</span><span /></div>
       </Section>
 
       <PlanSections />
