@@ -1,0 +1,81 @@
+# 안드로이드 앱(APK) 빌드 → GitHub Releases에 올림. 폰에서 Releases의 최신 APK를 받아 설치한다.
+# 서명: android/release.keystore(암호 보호) + Secret ANDROID_KEYSTORE_PASSWORD.
+# Secret이 없으면 빌드만 확인하고(서명 안 된 APK는 내려받기용 artifact로만) 배포하지 않는다.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.ts'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      VERSION: 2.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Gradle 빌드
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: ${{ env.VERSION }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          ls -la app/build/outputs/apk/release/
+      - name: 배포(Releases)
+        if: env.HAS_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="budget-app-${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          BUILD=$(node -p "require('./v2/version.json').build")
+          gh release create "apk-${VERSION}" "$APK" --latest \
+            --title "은퇴 가계부 ${VERSION}" \
+            --notes "빌드 ${BUILD} · 커밋 ${GITHUB_SHA::7}
+
+          설치: 폰에서 아래 ${APK} 를 눌러 받기 → 열기 → (처음 한 번) '이 출처 허용' → 설치/업데이트.
+          같은 서명 키로 만든 업데이트라 지우지 않고 덮어 설치하면 기기 데이터가 그대로 남습니다."
+          echo "### 배포됨: ${APK}" >> "$GITHUB_STEP_SUMMARY"
+      - name: 서명 키 없음 — 빌드 확인용으로만 보관
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "### Secret ANDROID_KEYSTORE_PASSWORD가 없어 서명·배포하지 않았어요" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY != 'true'
+        with:
+          name: apk-unsigned-${{ env.VERSION }}
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 3
