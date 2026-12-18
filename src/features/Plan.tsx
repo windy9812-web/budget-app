@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { manShort } from '../domain/money';
+import { manShort, signedMan } from '../domain/money';
+import { useApp } from '../state/store';
 import { monthsBetween } from '../domain/period';
 import { demoAssets } from '../data/demo';
 import { Bar, Section } from '../ui/kit';
@@ -77,7 +78,8 @@ export function PlanSections() {
   const months = monthsBetween(from, demoAssets.retireMonth);
   const [table, setTable] = useState(false);
   const rows = useMemo(() => Array.from({ length: Math.ceil(months / 12) }, (_, i) => Math.min(months, (i + 1) * 12)), [months]);
-  const savingsPct = Math.floor((Math.max(0, demoAssets.minus.balance) * 100) / demoAssets.savingsTarget);
+  const balance = useApp((s) => s.minusBalance);
+  const savingsPct = Math.floor((Math.max(0, balance) * 100) / demoAssets.savingsTarget);
 
   return (
     <>
@@ -104,7 +106,7 @@ export function PlanSections() {
         <div className="gauge">
           <div className="g1"><span className="n">저축 {eok(demoAssets.savingsTarget)}</span><span className="v">{savingsPct}<small>%</small></span></div>
           <Bar pct={savingsPct} status="info" label="저축 목표 진행률" />
-          <div className="g2"><span>현재 +{manShort(demoAssets.minus.balance)}</span><span>마이너스통장 잔액 기준</span></div>
+          <div className="g2"><span>현재 {signedMan(balance)}</span><span>마이너스통장 잔액 기준</span></div>
         </div>
       </Section>
     </>

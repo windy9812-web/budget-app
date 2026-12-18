@@ -5,5 +5,6 @@ import { useApp } from '../state/store';
 
 export function useAssets() {
   const today = useApp((s) => s.today);
-  return useMemo(() => assetsView(demoAssets, today), [today]);
+  const balance = useApp((s) => s.minusBalance);
+  return useMemo(() => assetsView({ ...demoAssets, minus: { ...demoAssets.minus, balance } }, today), [today, balance]);
 }

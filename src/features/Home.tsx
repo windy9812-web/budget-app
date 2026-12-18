@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { budgetMonthOf } from '../domain/period';
 import { monthTodo } from '../state/todo';
 import { EntrySheet, type EntryType } from './EntrySheet';
-import { koreanWon, manShort } from '../domain/money';
+import { koreanWon, manShort, signedMan } from '../domain/money';
 import { worstStatus, type Status } from '../domain/status';
 import { demoAssets } from '../data/demo';
 import type { Tab } from '../app/App';
@@ -18,6 +18,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
   const a = useAssets();
   const v = s.variable;
   const txs = useApp((x) => x.txs);
+  const minusBalance = useApp((x) => x.minusBalance);
   const manualIds = demoAssets.loans.filter((l) => l.interestSource === 'manual').map((l) => l.id);
   const todo = useMemo(() => monthTodo(txs, budgetMonthOf(today), manualIds), [txs, today]);
   const [sheet, setSheet] = useState<EntryType | null>(null);
@@ -70,8 +71,8 @@ export function Home({ go }: { go: (t: Tab) => void }) {
 
       <Section title="목표 계기판" aside={`은퇴까지 D-${a.retireDays.toLocaleString('ko-KR')}`}>
         <button className="press gauge" onClick={() => go('goals')}>
-          <div className="g1"><span className="n">마이너스통장</span><StatusText status="info" text="모으는 중" />
-            <span className="v">+{manShort(demoAssets.minus.balance)}<small>/ {manShort(demoAssets.minus.goal)}</small></span></div>
+          <div className="g1"><span className="n">마이너스통장</span><StatusText status={minusBalance >= 0 ? 'info' : 'warn'} text={minusBalance >= 0 ? '모으는 중' : '빌려 쓰는 중'} />
+            <span className="v">{signedMan(minusBalance)}<small>/ {manShort(demoAssets.minus.goal)}</small></span></div>
           <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
           <div className="g2"><span>{a.minus.daysLeft}일 남음 · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
         </button>

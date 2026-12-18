@@ -43,3 +43,8 @@ export function koreanWon(amount: number): string {
   }
   return `${a.toLocaleString('ko-KR')}원`;
 }
+
+/** 부호 붙은 짧은 표기: '+260만', '−300만'(마이너스통장 잔액 등). */
+export function signedMan(amount: number): string {
+  return amount >= 0 ? `+${manShort(amount)}` : `−${manShort(-amount)}`;
+}
