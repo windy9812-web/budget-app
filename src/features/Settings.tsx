@@ -94,7 +94,7 @@ export function Settings() {
       <Section title="항목별 상한 · 아이생활비">
         {editable.filter((c) => c.l1 === '아이생활비').map((c) => row(c.l2))}
       </Section>
-      <p className="demo-note" style={{ marginTop: 12 }}>공과금·관리비·대출이자·세금은 금액 현황만 보는 항목이라 상한을 두지 않아요.</p>
+      <p className="demo-note" style={{ marginTop: 12 }}>공과금·관리비·대출이자·세금&범칙금은 금액 현황만 보는 항목이라 상한을 두지 않아요.</p>
 
       <Section title="상한 변경 이력" aside={history.length ? `${history.length}건` : undefined}>
         {history.length ? history.map((h, i) => (

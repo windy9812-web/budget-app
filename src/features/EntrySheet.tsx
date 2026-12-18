@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { won } from '../domain/money';
 import { budgetMonthOf } from '../domain/period';
 import { TAX_TYPES } from '../data/demo';
+import { TAX_LABEL } from '../domain/classify/tax-rules';
 import { useApp } from '../state/store';
 import { monthTodo } from '../state/todo';
 
 export type EntryType = 'salary' | 'bonus' | 'interest' | 'tax';
-const TITLE: Record<EntryType, string> = { salary: '급여 입력', bonus: '상여금 입력', interest: '대출 이자 입력', tax: '세금 입력' };
+const TITLE: Record<EntryType, string> = { salary: '급여 입력', bonus: '상여금 입력', interest: '대출 이자 입력', tax: `${TAX_LABEL} 입력` };
 const toNum = (v: string) => Number(v.replace(/[^\d]/g, ''));
 
 function Money({ label, sub, value, onChange }: { label: string; sub?: string; value: string; onChange: (v: string) => void }) {
@@ -34,7 +35,7 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
   const [spouse, setSpouse] = useState(todo.salary.spouse.done ? '' : String(todo.salary.spouse.last || ''));
   const [amount, setAmount] = useState('');
   const [who, setWho] = useState('나');
-  const [taxType, setTaxType] = useState(TAX_TYPES[0]!);
+  const [taxType, setTaxType] = useState<string>(TAX_TYPES[0]);
   const [memo, setMemo] = useState('');
   const [interest, setInterest] = useState<Record<string, string>>(
     Object.fromEntries(MANUAL_LOANS.map((l) => [l.id, String(l.monthlyInterest)])),
@@ -71,7 +72,7 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
           {type === 'salary' && '월급은 문자가 오지 않아서 직접 입력해요. 지난달 금액을 미리 채워 두었어요.'}
           {type === 'bonus' && '성과급·상여금은 들어온 날 입력하면 분석 탭의 수입 추이에 반영돼요.'}
           {type === 'interest' && '문자로 오지 않는 대출 이자예요. 같은 달에 다시 입력하면 바뀌어요.'}
-          {type === 'tax' && '세금은 예산 탭 세금 항목과 분석 탭 연도별 합계에 들어가요.'}
+          {type === 'tax' && '시·구청 납부·경찰청 범칙금처럼 문자로 온 건 자동으로 기록돼요. 문자가 없는 것만 입력하세요(예산 탭 세금&범칙금에 함께 보여요).'}
         </p>
         {type === 'salary' && (
           <>

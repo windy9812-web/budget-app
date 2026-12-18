@@ -56,3 +56,31 @@ describe('중분류 이름 변경(주유 → 차량)', () => {
     expect(back.capHistory[0]!.l2).toBe('차량');
   });
 });
+
+describe('저장본 v2 → v3: 세금&범칙금 옮기기(한 번만)', () => {
+  const tx = (o: Record<string, unknown>) => ({ id: String(Math.random()), amount: 1000, occurredAt: 1, direction: 'out', source: 'sms', status: 'confirmed', ...o });
+  it('세금·범칙금으로 보이는 문자 거래만 옮기고, 무시·직접 입력은 그대로', () => {
+    const s = createAppStore('2026-12-18').getState();
+    const snap = JSON.parse(JSON.stringify(toSnapshot(s, 1)));
+    snap.v = 2;
+    snap.data.txs = [
+      tx({ counterparty: '서울(재산세)', l1: '고정비', l2: '공과금', l3: '기타' }),
+      tx({ counterparty: '경찰청_홍길동', status: 'needs_review' }),
+      tx({ merchant: '지자체세입금 (카카', l1: '변동비', l2: '기타', status: 'needs_review' }),
+      tx({ counterparty: '경찰청_홍길동', status: 'ignored' }),
+      tx({ counterparty: '카라반', l1: '고정비', l2: '공과금' }),
+    ];
+    const t = parseSnapshot(snap)!.txs;
+    expect(t.map((x) => [x.l1, x.l2, x.status])).toEqual([
+      ['세금', '재산세', 'confirmed'], ['세금', '범칙금·과태료', 'confirmed'], ['세금', '기타 세금', 'confirmed'],
+      [undefined, undefined, 'ignored'], ['고정비', '공과금', 'confirmed'],
+    ]);
+    expect(t[0]!.l3).toBeUndefined();
+  });
+  it('v3 저장본은 다시 옮기지 않는다(사용자가 고친 분류 유지)', () => {
+    const s = createAppStore('2026-12-18').getState();
+    const snap = JSON.parse(JSON.stringify(toSnapshot(s, 1)));
+    snap.data.txs = [tx({ counterparty: '경찰청_홍길동', l1: '고정비', l2: '공과금' })];
+    expect(parseSnapshot(snap)!.txs[0]!.l1).toBe('고정비');
+  });
+});

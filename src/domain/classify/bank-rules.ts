@@ -2,6 +2,7 @@ import type { DomainConfig } from '../config';
 import { kstParts, ym } from '../time';
 import type { ParsedSms, ProcessedSms } from '../sms/types';
 import { TELECOM } from './merchant-rules';
+import { taxCategory } from './tax-rules';
 
 /** 도시가스 회사(상대방 이름). 실제 문자 상대방이 다르면 여기에 추가. */
 const GAS = /가스|삼천리|예스코|코원에너지|대륜이엔에스|귀뚜라미에너지/;
@@ -16,6 +17,10 @@ export function classifyBank(p: ParsedSms, cfg: DomainConfig): BankResult {
   // 내 계좌끼리 옮긴 돈(입금·출금) → 지출·수입 아님
   if (cp && cfg.selfNames?.some((n) => n && cp === n)) return { status: 'ignored', account };
   if (p.kind !== 'bank_withdrawal') return { status: 'needs_review' };
+
+  // 세금&범칙금(재산세 자동이체, 구청·시청 납부, 경찰청 범칙금, 국고) — 어느 계좌든
+  const tax = taxCategory(cp, 'bank');
+  if (tax) return { status: 'confirmed', account, l1: '세금', l2: tax };
 
   if (cfg.childName && cp.includes(cfg.childName)) {
     const allowance = cfg.allocation.find((a) => a.to === 'child')?.amount;

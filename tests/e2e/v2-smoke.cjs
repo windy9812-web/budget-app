@@ -47,9 +47,9 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await salary.click();
   await p.getByRole('dialog', { name: '급여 입력' }).getByRole('button', { name: '저장' }).click();
   await salary.getByText('완료').waitFor();
-  // 세금 입력 → 예산 탭 세금에 반영
+  // 세금&범칙금 입력 → 예산 탭 세금&범칙금 목록에 반영
   await p.locator('.todo', { hasText: '세금' }).click();
-  const tax = p.getByRole('dialog', { name: '세금 입력' });
+  const tax = p.getByRole('dialog', { name: '세금&범칙금 입력' });
   await tax.getByLabel('세금 종류').selectOption('자동차세');
   await tax.getByLabel('금액').fill('230000');
   await tax.getByRole('button', { name: '저장' }).click();
@@ -62,7 +62,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
 
   // 예산 행 펼치기 → 12개월 통계, 세금 반영, 고정비는 상태 표시 없음
   await p.locator('nav.tab button', { hasText: '예산' }).click();
-  await p.locator('.crow', { hasText: '자동차세' }).getByText('230,000원').waitFor();
+  await p.locator('.fixrow', { hasText: '자동차세' }).getByText('230,000원').first().waitFor();
   assert.equal(await p.locator('.crow', { hasText: '공과금' }).locator('.st').count(), 0, '공과금은 현황만');
   assert.equal(await p.locator('.crow', { hasText: '관리비' }).locator('.st').count(), 0, '관리비는 현황만');
   // 스크롤해도 상단 판정 블록이 보인다

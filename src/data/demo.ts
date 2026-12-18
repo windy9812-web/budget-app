@@ -52,7 +52,10 @@ export const demoCaps: BudgetCap[] = [
   { l1: '아이생활비', l2: '용돈', cap: 100_000 },
   { l1: '세금', l2: '재산세', cap: 0 },
   { l1: '세금', l2: '자동차세', cap: 0 },
+  { l1: '세금', l2: '토지세', cap: 0 },
+  { l1: '세금', l2: '주민세', cap: 0 },
   { l1: '세금', l2: '종합소득세', cap: 0 },
+  { l1: '세금', l2: '범칙금·과태료', cap: 0 },
   { l1: '세금', l2: '기타 세금', cap: 0 },
 ];
 
@@ -163,7 +166,7 @@ export const demoAssets = {
 };
 
 /** 세금 항목(현황만 보는 항목). */
-export const TAX_TYPES = ['재산세', '자동차세', '종합소득세', '기타 세금'];
+export { TAX_TYPES } from '../domain/classify/tax-rules';
 
 // 과거 기록 생성용 월평균(가짜). 관리비는 겨울에 가스요금으로 오른다.
 const HISTORY_BASE: [BudgetCap['l1'], string, number, string][] = [
