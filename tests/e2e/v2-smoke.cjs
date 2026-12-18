@@ -69,6 +69,18 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.getByRole('button', { name: '표로 보기' }).click();
   assert.ok(await p.locator('table.tbl').first().locator('tbody tr').count() >= 59, '월별 표');
 
+  // 분석: 평균보다 많은 항목은 빨간 화살표(.up)
+  assert.ok(await p.locator('.chg .d.up').count() > 0, '증가 항목 빨간 화살표');
+
+  // 상한 설정: 변경 → 저장 → 예산 반영·이력
+  await p.locator('nav.tab button', { hasText: '상한' }).click();
+  await p.getByLabel('배달 상한', { exact: true }).fill('200000');
+  await p.locator('.savebar').getByText('1개 항목 변경').waitFor();
+  await p.locator('.savebar').getByRole('button', { name: '저장' }).click();
+  await p.locator('.chg', { hasText: '배달' }).getByText('이전 150,000원').waitFor();
+  await p.locator('nav.tab button', { hasText: '예산' }).click();
+  await p.locator('.crow', { hasText: '배달' }).getByText('/ 20만').waitFor();
+
   // 목표: 상환 입력
   await p.locator('nav.tab button', { hasText: '목표' }).click();
   await p.getByRole('button', { name: '상환 입력' }).click();

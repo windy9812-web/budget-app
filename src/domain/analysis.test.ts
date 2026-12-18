@@ -53,3 +53,16 @@ describe('monthlySeries · changeReport · yearlyTotals', () => {
     ]);
   });
 });
+
+import { capStats } from './analysis';
+describe('capStats — 항목별 12개월 통계와 상한 제안', () => {
+  it('끝난 달들의 L2 합계로 평균·최소·최대, 제안 = 평균 만원 반올림', () => {
+    const series = monthlySeries([
+      tx(2026, 9, 25, 120_000, '변동비', '배달'), tx(2026, 10, 25, 180_000, '변동비', '배달'), tx(2026, 11, 25, 150_000, '변동비', '배달'),
+    ], monthKeys('2026-11', 3));
+    expect(capStats(series, ['배달', '문화'])).toEqual({
+      배달: { months: 3, avg: 150_000, min: 120_000, max: 180_000, median: 150_000, suggested: 150_000 },
+      문화: null,
+    });
+  });
+});

@@ -119,3 +119,10 @@ describe('가스요금 → 관리비', () => {
     expect(bank('예스코', '000000').l3).toBe('가스요금');
   });
 });
+
+describe('실제 형식: 상대방이 정확히 "가스"', () => {
+  it('"가스" → 관리비/가스요금', () => {
+    const r = processSms({ sender: '15885000', receivedAt: DEFAULT_RECEIVED, text: '[Web발신]\n우리 12/05 09:00\n*000000\n출금 63,200원\n가스\n잔액 1,000원' }, cfg);
+    expect([r.l1, r.l2, r.l3, r.status]).toEqual(['고정비', '관리비', '가스요금', 'confirmed']);
+  });
+});
