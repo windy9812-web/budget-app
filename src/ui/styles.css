@@ -158,7 +158,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 /* 하단 탭 */
 nav.tab { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); z-index: 10; }
 nav.tab .wrap { display: flex; justify-content: space-around; width: 100%; max-width: 480px; }
-nav.tab button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-3); font-weight: 500; position: relative; min-width: 44px; padding: 2px 0; }
+nav.tab button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-3); font-weight: 500; position: relative; min-width: 52px; padding: 2px 0; }
 nav.tab button[aria-current="page"] { color: var(--ink); font-weight: 700; }
 nav.tab .i { width: 22px; height: 22px; }
 nav.tab .dot { position: absolute; top: -3px; right: 4px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
@@ -209,6 +209,8 @@ nav.tab .dot { position: absolute; top: -3px; right: 4px; min-width: 16px; heigh
 .chg .d .i { width: 15px; height: 15px; }
 .chart rect.bar-m { fill: var(--accent); }
 .chart rect.bar-m.dim { fill: #a9bdf0; }
+.chart rect.bar-m.over { fill: var(--alarm); }
+.chart rect.bar-m.over.dim { fill: #efaaaa; }
 .chart rect.hit { fill: transparent; }
 /* 분석: 평균보다 많음 = 빨간 화살표(아이콘 + 부호 + 글자로도 구분) */
 .chg .d.up, .chg .d.up .i { color: var(--alarm-ink); }

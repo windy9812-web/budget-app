@@ -2,12 +2,12 @@ import { useMemo, useRef, useState } from 'react';
 import { manShort } from '../domain/money';
 import { monthsBetween } from '../domain/period';
 import { demoAssets } from '../data/demo';
-import { Bar, Section, StatusText } from '../ui/kit';
+import { Bar, Section } from '../ui/kit';
 import { useAssets } from './useAssets';
 
 /** 축·끝점용: 억 단위 소수 한 자리('1.5억', '0.5억'). */
 const eok = (v: number) => (v >= 10_000_000 ? `${(v / 100_000_000).toFixed(1).replace(/\.0$/, '')}억` : manShort(v));
-const ymLabel = (ym: string) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`;
+export const ymLabel = (ym: string) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`;
 const addMonths = (ym: string, n: number) => {
   const [y, m] = ym.split('-').map(Number) as [number, number];
   const t = y * 12 + (m - 1) + n;
@@ -69,32 +69,19 @@ function PaceChart({ required, actual, from, months }: { required: number; actua
   );
 }
 
-export function Plan() {
+/** 목표 탭 안의 '은퇴까지' 섹션: 누적 계획 vs 예상 그래프(표로 보기) + 목표 2가지. */
+export function PlanSections() {
   const a = useAssets();
   const p = a.pace;
   const from = demoAssets.resumeMonth;
   const months = monthsBetween(from, demoAssets.retireMonth);
-  const gap = Math.max(0, p.requiredMonthly - demoAssets.actualMonthly);
   const [table, setTable] = useState(false);
   const rows = useMemo(() => Array.from({ length: Math.ceil(months / 12) }, (_, i) => Math.min(months, (i + 1) * 12)), [months]);
   const savingsPct = Math.floor((Math.max(0, demoAssets.minus.balance) * 100) / demoAssets.savingsTarget);
 
   return (
     <>
-      <div className="stickytop">
-      <header className="top"><h1 className="title">은퇴까지</h1><span className="date num">{ymLabel(demoAssets.retireMonth)} · D-{a.retireDays.toLocaleString('ko-KR')}</span></header>
-      <section className="verdict num">
-        <div className="q">은퇴 목표 페이스 (상환 + 저축)</div>
-        <div className="a">필요한 속도의 <em>{p.ratioPct}%</em><br /><small>매달 {manShort(gap)} 더 필요해요</small></div>
-        <div className="vbar" role="meter" aria-valuenow={p.ratioPct} aria-label="필요 페이스 대비"><i style={{ width: `${Math.min(100, p.ratioPct)}%` }} /><span className="tick" style={{ left: '80%' }} /></div>
-        <div className="vrow"><span>필요 <b>{manShort(p.requiredMonthly)}</b>/월</span><span>예상 <b>{manShort(demoAssets.actualMonthly)}</b>/월</span></div>
-        <div className="evid">
-          <div className="row"><StatusText status={p.status} text={p.status === 'info' ? `${ymLabel(from)} 상환 재개 전 · 목돈 준비 중` : undefined} /></div>
-        </div>
-      </section>
-      </div>
-
-      <Section title="누적 계획 vs 예상" aside={<button className="linkbtn" onClick={() => setTable(!table)}>{table ? '그래프로 보기' : '표로 보기'}</button>}>
+      <Section title="은퇴까지 누적 계획 vs 예상" aside={<button className="linkbtn" onClick={() => setTable(!table)}>{table ? '그래프로 보기' : '표로 보기'}</button>}>
         {table ? (
           <table className="tbl num">
             <thead><tr><th>시점</th><th>필요 누적</th><th>예상 누적</th></tr></thead>

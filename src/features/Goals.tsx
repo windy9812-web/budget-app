@@ -3,6 +3,7 @@ import { manShort, won } from '../domain/money';
 import { demoAssets } from '../data/demo';
 import { Bar, Section, StatusText } from '../ui/kit';
 import { useAssets } from './useAssets';
+import { PlanSections, ymLabel } from './Plan';
 
 const pctText = (bp: number) => `${(bp / 100).toFixed(2)}%`;
 
@@ -14,22 +15,36 @@ export function Goals() {
   const [amount, setAmount] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const loanName = (id: string) => demoAssets.loans.find((l) => l.id === id)!;
+  const p = a.pace;
+  const gap = Math.max(0, p.requiredMonthly - demoAssets.actualMonthly);
 
   return (
     <>
       <div className="stickytop">
-      <header className="top"><h1 className="title">목표·대출</h1><span className="date num">부채 {manShort(a.debt.total)}</span></header>
-
+      <header className="top"><h1 className="title">목표</h1><span className="date num">{ymLabel(demoAssets.retireMonth)} 은퇴 · D-{a.retireDays.toLocaleString('ko-KR')}</span></header>
       <section className="verdict num">
-        <div className="q">마이너스통장 목표 ({m.goalDate.slice(5).replace('-', '/')}까지)</div>
-        <div className="a">{manShort(a.minus.toGoal)} 남았어요<br /><small>하루 {manShort(a.minus.dailyNeeded)}씩 · {a.minus.daysLeft}일</small></div>
-        <div className="vbar" role="meter" aria-valuenow={a.minus.pct} aria-label="마이너스통장 목표 진행률"><i style={{ width: `${a.minus.pct}%` }} /></div>
-        <div className="vrow"><span><b>+{manShort(m.balance)}</b> / {manShort(m.goal)}</span><span>쓸 수 있는 돈 <b>{manShort(a.minus.usable)}</b></span></div>
+        <div className="q">은퇴 목표 페이스 (부채 0 + 저축 {manShort(demoAssets.savingsTarget)})</div>
+        <div className="a">필요한 속도의 <em>{p.ratioPct}%</em><br /><small>매달 {manShort(gap)} 더 필요해요</small></div>
+        <div className="vbar" role="meter" aria-valuenow={p.ratioPct} aria-label="필요 페이스 대비"><i style={{ width: `${Math.min(100, p.ratioPct)}%` }} /><span className="tick" style={{ left: '80%' }} /></div>
+        <div className="vrow"><span>필요 <b>{manShort(p.requiredMonthly)}</b>/월</span><span>예상 <b>{manShort(demoAssets.actualMonthly)}</b>/월</span></div>
         <div className="evid">
-          <div className="row">다음 입금 · {m.nextInflow.label}<span className="r">{m.nextInflow.date.slice(5).replace('-', '/')}</span></div>
+          <div className="row"><StatusText status={p.status} text={p.status === 'info' ? `${ymLabel(demoAssets.resumeMonth)} 상환 재개 전 · 목돈 준비 중` : undefined} /></div>
+          <div className="row">마이너스통장 목표까지<span className="r">{manShort(a.minus.toGoal)} · {a.minus.daysLeft}일</span></div>
         </div>
       </section>
       </div>
+
+      <Section title="마이너스통장" aside={`${m.goalDate.slice(5).replace('-', '/')}까지 목표`}>
+        <div className="gauge">
+          <div className="g1"><span className="n">모으는 중</span><StatusText status="info" text={`${a.minus.pct}%`} />
+            <span className="v">+{manShort(m.balance)}<small>/ {manShort(m.goal)}</small></span></div>
+          <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
+          <div className="g2"><span>남은 {manShort(a.minus.toGoal)} · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
+        </div>
+        <div className="loan num"><span className="n">다음 입금</span><span className="v">{m.nextInflow.date.slice(5).replace('-', '/')}</span><span className="s">{m.nextInflow.label}</span><span /></div>
+      </Section>
+
+      <PlanSections />
 
       <Section title="대출" aside="금리 높은 순">
         {a.priority.map((p, i) => {
