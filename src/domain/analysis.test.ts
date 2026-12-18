@@ -1,4 +1,4 @@
-import { changeReport, monthKeys, monthlySeries, pruneHistory, yearlyTotals } from './analysis';
+import { changeReport, sinceFirstData, monthKeys, monthlySeries, pruneHistory, yearlyTotals } from './analysis';
 import type { BudgetTx } from './summary';
 import { kstEpoch } from './time';
 
@@ -64,5 +64,28 @@ describe('capStats — 항목별 12개월 통계와 상한 제안', () => {
       배달: { months: 3, avg: 150_000, min: 120_000, max: 180_000, median: 150_000, suggested: 150_000 },
       문화: null,
     });
+  });
+});
+
+describe('기록이 시작되기 전 달은 평균에서 뺀다', () => {
+  const m = (key: string, 마트: number) => ({ key, 변동비: 마트, 고정비: 0, 아이생활비: 0, 세금: 0, income: 0, byL2: (마트 ? { 마트 } : {}) as Record<string, number> });
+  it('앞쪽 0인 달을 빼고 평균', () => {
+    expect(sinceFirstData([0, 0, 300, 0, 500])).toEqual([300, 0, 500]);
+    expect(sinceFirstData([0, 0])).toEqual([]);
+  });
+  it('changeReport: 항목 기록이 처음 생긴 달부터 평균', () => {
+    const s = [m('2026-06', 0), m('2026-07', 0), m('2026-08', 400_000), m('2026-09', 600_000), m('2026-10', 700_000)];
+    const c = changeReport(s, ['마트'])[0]!;
+    expect(c.avg).toBe(500_000);
+    expect(c.diffAvg).toBe(200_000);
+  });
+});
+
+describe('capStats도 기록 시작 전 달은 뺀다', () => {
+  it('평균·최소는 기록이 생긴 달부터', () => {
+    const m = (key: string, v: number) => ({ key, 변동비: v, 고정비: 0, 아이생활비: 0, 세금: 0, income: 0, byL2: (v ? { 마트: v } : {}) as Record<string, number> });
+    const st = capStats([m('a', 0), m('b', 0), m('c', 400_000), m('d', 600_000)], ['마트']).마트!;
+    expect(st.avg).toBe(500_000);
+    expect(st.min).toBe(400_000);
   });
 });

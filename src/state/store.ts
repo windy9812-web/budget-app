@@ -8,6 +8,7 @@ import type { Category } from '../domain/sms/types';
 import { kstDate, kstEpoch } from '../domain/time';
 import { buildDemoHistory, buildDemoTxs, defaultCaps, demoAssets, demoCaps, demoProfile, type AppTx } from '../data/demo';
 import { loanBalanceOf, openingDebtOf, type Profile } from '../domain/profile';
+import type { Backup, ImportParts } from '../data/backup';
 import type { BudgetCap } from '../domain/summary';
 
 /** 직접 입력: 급여(나/배우자)·상여금·대출 이자·세금. date는 'YYYY-MM-DD'. */
@@ -46,6 +47,8 @@ export type AppState = {
   startDemo: () => void;
   /** 내 정보 수정: 기록은 그대로 두고 기준 부채(대출 부분)만 다시 계산한다. */
   updateProfile: (profile: Profile) => void;
+  /** 백업 파일 가져오기. 데모 상태였다면 데모 기록을 먼저 비운다. 고른 부분만 바꾼다. */
+  importBackup: (b: Backup, parts: ImportParts) => void;
 };
 
 export type Repayment = { loanId: string; amount: number; date: string };
@@ -89,6 +92,20 @@ export function createAppStore(today: string) {
     updateProfile: (profile) => set((s) => {
       const minusPart = s.profile.openingDebt - s.profile.loans.reduce((x, l) => x + l.balance, 0);
       return { profile: { ...profile, openingDebt: profile.loans.reduce((x, l) => x + l.balance, 0) + Math.max(0, minusPart) } };
+    }),
+    importBackup: (b, parts) => set((s) => {
+      const fresh = s.profile.mode === 'demo';
+      const next: Partial<AppState> = fresh
+        ? { onboarded: true, txs: [], learned: [], capHistory: [], minusHistory: [], repayments: [], caps: defaultCaps.map((c) => ({ ...c })), profile: { ...s.profile, mode: 'real' } }
+        : {};
+      if (parts.txs && b.txs) next.txs = pruneHistory([...b.txs], s.today).sort((x, y) => y.occurredAt - x.occurredAt);
+      if (parts.caps && b.caps) next.caps = b.caps.map((c) => ({ ...c }));
+      if (parts.profile && b.profile) {
+        next.profile = { ...b.profile, mode: 'real' };
+        next.onboarded = true;
+        if (b.minusBalance !== undefined) next.minusBalance = b.minusBalance;
+      }
+      return next;
     }),
     addRepayment: (r) => set((s) => {
       if (!Number.isInteger(r.amount) || r.amount <= 0) throw new Error('상환 금액은 1원 이상 정수');

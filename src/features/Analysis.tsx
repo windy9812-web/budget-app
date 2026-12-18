@@ -1,6 +1,6 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { changeReport, monthKeys, monthlySeries, yearlyTotals, RETENTION_MONTHS, type MonthTotals } from '../domain/analysis';
+import { changeReport, sinceFirstData, monthKeys, monthlySeries, yearlyTotals, RETENTION_MONTHS, type MonthTotals } from '../domain/analysis';
 import { manShort } from '../domain/money';
 import { budgetMonthOf } from '../domain/period';
 import { kstDate } from '../domain/time';
@@ -32,9 +32,10 @@ function Delta({ v, pct }: { v: number; pct?: number }) {
 
 /** 월별 막대(단일 계열) + 기간 평균 점선. 막대마다 호버·포커스 툴팁. */
 function MonthBars({ series, get, label, overIsBad }: { series: MonthTotals[]; get: (m: MonthTotals) => number; label: string; overIsBad: boolean }) {
-  const W = 360, H = 190, L = 40, R = 20, T = 12, B = 24;
+  const W = 360, H = 190, L = 52, R = 20, T = 12, B = 24;
   const vals = series.map(get);
-  const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+  const base = sinceFirstData(vals);
+  const avg = base.length ? Math.round(base.reduce((a, b) => a + b, 0) / base.length) : 0;
   // 보기 좋은 눈금(1·2·5 × 10^k)
   const raw = Math.max(...vals, avg, 1) / 3;
   const mag = 10 ** Math.floor(Math.log10(raw));
@@ -95,7 +96,8 @@ export function Analysis() {
   const shown = all.slice(-range);
   const last13 = all.slice(-13);
   const changes = useMemo(() => changeReport(last13, [...VARIABLE_L2, '관리비', '공과금']), [last13]);
-  const varAvg = Math.round(last13.slice(0, -1).reduce((a, m) => a + m.변동비, 0) / Math.max(1, last13.length - 1));
+  const varPrev = sinceFirstData(last13.slice(0, -1).map((m) => m.변동비));
+  const varAvg = varPrev.length ? Math.round(varPrev.reduce((a, v) => a + v, 0) / varPrev.length) : 0;
   const anchorM = last13[last13.length - 1]!;
   const varPct = varAvg ? Math.trunc(((anchorM.변동비 - varAvg) * 100) / varAvg) : 0;
   const years = yearlyTotals(all).reverse();

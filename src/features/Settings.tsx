@@ -5,6 +5,7 @@ import { kstDate } from '../domain/time';
 import { manShort, won } from '../domain/money';
 import { useApp } from '../state/store';
 import { deviceInfo, resetDeviceData, usePersistStatus } from '../state/device';
+import { ImportPanel } from './ImportPanel';
 import { Section, monthLabel } from '../ui/kit';
 import { useCapStats } from './useCapStats';
 import { useSummary } from './useSummary';
@@ -129,6 +130,7 @@ export function Settings() {
         <div className="field"><span className="n">저장 위치<small>서버·클라우드로 보내지 않아요</small></span><span style={{ fontWeight: 600 }}>이 기기</span></div>
         <div className="field" data-testid="save-status"><span className="n">자동 저장<small>{dev.persisted ? '브라우저가 임의로 지우지 않게 설정됨' : '앱 데이터 삭제·브라우저 정리 시 지워질 수 있어요'}</small></span>
           <span className="num" style={{ fontWeight: 600, color: saved.error ? 'var(--status-alarm)' : undefined }}>{savedText}</span></div>
+        <ImportPanel />
         {!confirmReset ? (
           <div className="row2"><button className="btn sub" onClick={() => setConfirmReset(true)}>처음 상태로 되돌리기</button></div>
         ) : (

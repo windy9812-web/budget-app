@@ -1,0 +1,166 @@
+{
+ "app": "retire-ledger",
+ "v": 2,
+ "savedAt": 0,
+ "data": {
+  "txs": [
+   {
+    "id": "f0",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1782010800000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f1",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 306000,
+    "occurredAt": 1782356400000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   },
+   {
+    "id": "f2",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1784602800000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f3",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 307000,
+    "occurredAt": 1784948400000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   },
+   {
+    "id": "f4",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1787281200000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f5",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 308000,
+    "occurredAt": 1787626800000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   },
+   {
+    "id": "f6",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1789959600000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f7",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 309000,
+    "occurredAt": 1790305200000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   },
+   {
+    "id": "f8",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1792551600000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f9",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 310000,
+    "occurredAt": 1792897200000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   },
+   {
+    "id": "f10",
+    "kind": "manual",
+    "source": "manual",
+    "direction": "in",
+    "status": "confirmed",
+    "timeSource": "received",
+    "amount": 5000000,
+    "occurredAt": 1795230000000,
+    "inCategory": "월급-나"
+   },
+   {
+    "id": "f11",
+    "kind": "card_approval",
+    "source": "sms",
+    "direction": "out",
+    "status": "confirmed",
+    "timeSource": "sms",
+    "amount": 311000,
+    "occurredAt": 1795575600000,
+    "l1": "변동비",
+    "l2": "마트",
+    "l3": "이마트",
+    "merchant": "이마트 OO점"
+   }
+  ],
+  "caps": [
+   {
+    "l1": "변동비",
+    "l2": "마트",
+    "cap": 310000
+   }
+  ]
+ }
+}
