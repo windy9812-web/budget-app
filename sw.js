@@ -1,5 +1,5 @@
 // 오프라인에서도 열리도록 앱 파일을 캐시한다. 파일을 바꾸면 VERSION을 올릴 것.
-const VERSION = 'v1';
+const VERSION = 'v1.1';
 const CACHE = `my-budget-${VERSION}`;
 const FILES = [
   './', './index.html', './css/style.css', './js/app.js', './js/parser.js', './js/store.js',
@@ -20,7 +20,10 @@ self.addEventListener('activate', (e) => {
 // 네트워크 우선, 실패하면 캐시 (업데이트가 바로 반영되도록)
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // v2 데모(/v2/)는 이 서비스 워커가 건드리지 않는다 — 예전 화면(v1)이 대신 뜨는 것 방지
+  if (url.pathname.includes('/v2/')) return;
   e.respondWith(
     fetch(req).then(res => {
       const copy = res.clone();

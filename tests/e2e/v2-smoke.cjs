@@ -73,11 +73,15 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   assert.ok(await p.locator('.chg .d.up').count() > 0, '증가 항목 빨간 화살표');
 
   // 상한 설정: 변경 → 저장 → 예산 반영·이력
-  await p.locator('nav.tab button', { hasText: '상한' }).click();
+  await p.locator('nav.tab button', { hasText: '설정' }).click();
   await p.getByLabel('배달 상한', { exact: true }).fill('200000');
   await p.locator('.savebar').getByText('1개 항목 변경').waitFor();
   await p.locator('.savebar').getByRole('button', { name: '저장' }).click();
   await p.locator('.chg', { hasText: '배달' }).getByText('이전 150,000원').waitFor();
+  // 설정: 학습 규칙 보이고 삭제 가능, 빌드 시각 표시
+  await p.getByRole('button', { name: '주식회사오늘 규칙 삭제' }).click();
+  await p.getByText('분류 탭에서 한 번 고른 가맹점이').waitFor();
+  await p.getByText(/v2 데모 · \d{4}-\d{2}-\d{2}/).waitFor();
   await p.locator('nav.tab button', { hasText: '예산' }).click();
   await p.locator('.crow', { hasText: '배달' }).getByText('/ 20만').waitFor();
 

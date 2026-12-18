@@ -60,3 +60,14 @@ describe('상한 설정', () => {
     expect(s.getState().capHistory).toEqual([{ date: '2026-12-18', month: '2026-11', l2: '배달', from: before, to: 180_000 }]);
   });
 });
+
+describe('학습 규칙 삭제', () => {
+  it('지우면 목록에서 빠진다(이미 분류된 거래는 그대로)', () => {
+    const s = createAppStore('2026-12-18');
+    const t = s.getState().txs.find((x) => x.status === 'needs_review' && x.merchant === '모두의가게')!;
+    s.getState().classify(t.id, { l1: '변동비', l2: '쇼핑' });
+    s.getState().removeLearned('모두의가게');
+    expect(s.getState().learned).toEqual([]);
+    expect(s.getState().txs.find((x) => x.id === t.id)!.l2).toBe('쇼핑');
+  });
+});
