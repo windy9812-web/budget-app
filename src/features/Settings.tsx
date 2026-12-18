@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { RETENTION_MONTHS } from '../domain/analysis';
 import { kstDate } from '../domain/time';
 import { manShort, won } from '../domain/money';
-import { demoConfig } from '../data/demo';
 import { useApp } from '../state/store';
 import { deviceInfo, resetDeviceData, usePersistStatus } from '../state/device';
 import { Section, monthLabel } from '../ui/kit';
@@ -43,7 +42,9 @@ export function Settings() {
   const varCaps = editable.filter((c) => c.l1 === '변동비');
   const total = varCaps.reduce((a, c) => a + value(c.l2), 0);
   const avgSpend = varCaps.reduce((a, c) => a + (stats[c.l2]?.avg ?? 0), 0);
-  const living = demoConfig.allocation.find((a) => a.to === 'living')?.amount ?? 0;
+  const profile = useApp((x) => x.profile);
+  const mode = profile.mode;
+  const living = profile.allocation.living;
   const room = living - total;
   const used = useMemo(() => Object.fromEntries(s.rows.map((r) => [r.l2, r.used])), [s.rows]);
 
@@ -112,6 +113,16 @@ export function Settings() {
         )) : <div className="empty" style={{ padding: 18 }}>분류 탭에서 한 번 고른 가맹점이 여기에 쌓여요. 다음부터는 자동으로 분류돼요.</div>}
       </Section>
 
+      <Section title="내 정보" aside={mode === 'demo' ? '지금은 데모 데이터' : undefined}>
+        {mode === 'demo' ? (
+          <div className="field"><span className="n">내 정보로 시작<small>은퇴 목표·분배·마통·대출·부동산을 넣고 빈 가계부로 시작해요</small></span>
+            <button className="btn" onClick={() => { location.hash = 'setup'; }}>시작</button></div>
+        ) : (
+          <div className="field"><span className="n">내 정보 수정<small>은퇴 {profile.retireMonth.replace('-', '.')} · 대출 {profile.loans.length}건 · 부동산 {profile.properties.length}건</small></span>
+            <button className="btn sub" onClick={() => { location.hash = 'setup'; }}>수정</button></div>
+        )}
+      </Section>
+
       <Section title="데이터">
         <div className="field"><span className="n">보관 기간<small>오래된 기록은 자동으로 정리돼요</small></span><span className="num" style={{ fontWeight: 600 }}>최근 {RETENTION_MONTHS / 12}년</span></div>
         <div className="field"><span className="n">가장 오래된 기록</span><span className="num" style={{ fontWeight: 600 }}>{oldest.slice(0, 7).replace('-', '년 ')}월</span></div>
@@ -127,7 +138,7 @@ export function Settings() {
               <button className="btn danger" onClick={() => void resetDeviceData()}>모두 지우기</button></div>
           </div>
         )}
-        <div className="field"><span className="n">앱 버전</span><span className="num" style={{ fontWeight: 600 }}>v2 데모 · {__BUILD__}</span></div>
+        <div className="field"><span className="n">앱 버전</span><span className="num" style={{ fontWeight: 600 }}>v2{mode === 'demo' ? ' 데모' : ''} · {__BUILD__}</span></div>
       </Section>
 
       {changed.length > 0 && (

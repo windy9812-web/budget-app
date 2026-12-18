@@ -5,7 +5,6 @@ import { monthTodo } from '../state/todo';
 import { EntrySheet, type EntryType } from './EntrySheet';
 import { koreanWon, manShort, signedMan } from '../domain/money';
 import { worstStatus, type Status } from '../domain/status';
-import { demoAssets } from '../data/demo';
 import type { Tab } from '../app/App';
 import { Bar, Section, StatusIcon, StatusText, longDate, monthLabel } from '../ui/kit';
 import { useApp } from '../state/store';
@@ -19,7 +18,8 @@ export function Home({ go }: { go: (t: Tab) => void }) {
   const v = s.variable;
   const txs = useApp((x) => x.txs);
   const minusBalance = useApp((x) => x.minusBalance);
-  const manualIds = demoAssets.loans.filter((l) => l.interestSource === 'manual').map((l) => l.id);
+  const profile = useApp((x) => x.profile);
+  const manualIds = profile.loans.filter((l) => l.interestSource === 'manual').map((l) => l.id);
   const todo = useMemo(() => monthTodo(txs, budgetMonthOf(today), manualIds), [txs, today]);
   const [sheet, setSheet] = useState<EntryType | null>(null);
   const salaryLeft = (todo.salary.me.done ? 0 : 1) + (todo.salary.spouse.done ? 0 : 1);
@@ -72,7 +72,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
       <Section title="목표 계기판" aside={`은퇴까지 D-${a.retireDays.toLocaleString('ko-KR')}`}>
         <button className="press gauge" onClick={() => go('goals')}>
           <div className="g1"><span className="n">마이너스통장</span><StatusText status={minusBalance >= 0 ? 'info' : 'warn'} text={minusBalance >= 0 ? '모으는 중' : '빌려 쓰는 중'} />
-            <span className="v">{signedMan(minusBalance)}<small>/ {manShort(demoAssets.minus.goal)}</small></span></div>
+            <span className="v">{signedMan(minusBalance)}<small>/ {manShort(profile.minus.goal)}</small></span></div>
           <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
           <div className="g2"><span>{a.minus.daysLeft}일 남음 · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
         </button>
@@ -81,7 +81,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
             <StatusText status={a.pace.status} text={a.pace.status === 'info' ? '상환 재개 전' : undefined} />
             <span className="v">{a.pace.ratioPct}<small>%</small></span></div>
           <Bar pct={a.pace.ratioPct} status={a.pace.status} tick={100 * 0.8} label="필요 페이스 대비" />
-          <div className="g2"><span>필요 월 {manShort(a.pace.requiredMonthly)}</span><span>예상 월 {manShort(demoAssets.actualMonthly)}</span></div>
+          <div className="g2"><span>필요 월 {manShort(a.pace.requiredMonthly)}</span><span>예상 월 {manShort(profile.actualMonthly)}</span></div>
         </button>
         <button className="press gauge" onClick={() => go('goals')}>
           <div className="g1"><span className="n">부채</span><span className="v">{manShort(a.debt.total)}</span></div>

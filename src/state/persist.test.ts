@@ -38,13 +38,13 @@ describe('기기 저장: 불러오기·자동 저장', () => {
     } finally { vi.useRealTimers(); }
   });
   it('저장본이 손상되면 불러오지 않고, 덮어쓰지도 않는다', async () => {
-    const db = memoryAdapter({ v: 1, data: { txs: 'broken' } });
+    const db = memoryAdapter({ v: 2, data: { txs: 'broken' } });
     const s = createAppStore('2026-12-18');
     expect(await hydrate(s, db)).toEqual({ loaded: false, error: 'corrupt' });
     const p = startPersist(s, db, { debounceMs: 0 });
     s.getState().setMinusBalance(0, '2026-12-18');
     await p.flush();
-    expect(await db.load()).toEqual({ v: 1, data: { txs: 'broken' } });
+    expect(await db.load()).toEqual({ v: 2, data: { txs: 'broken' } });
     expect(p.status().error).toMatch(/손상/);
     p.stop();
   });

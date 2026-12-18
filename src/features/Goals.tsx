@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { manShort, signedMan, won } from '../domain/money';
 import { useApp } from '../state/store';
-import { demoAssets } from '../data/demo';
 import { Bar, Section, StatusText } from '../ui/kit';
 import { useAssets } from './useAssets';
 import { PlanSections, ymLabel } from './Plan';
@@ -10,7 +9,8 @@ const pctText = (bp: number) => `${(bp / 100).toFixed(2)}%`;
 
 export function Goals() {
   const a = useAssets();
-  const m = demoAssets.minus;
+  const profile = useApp((s) => s.profile);
+  const m = profile.minus;
   const [form, setForm] = useState(false);
   const [loanId, setLoanId] = useState(a.priority[0]?.id ?? '');
   const [amount, setAmount] = useState('');
@@ -25,7 +25,7 @@ export function Goals() {
       setDone(`${loanName(id).name}에 ${won(amt)} 상환 · 이 기기에 저장됨`); setForm(false); setAmount(''); setRError(null);
     } catch (e) { setRError(e instanceof Error ? e.message : '저장하지 못했어요'); }
   };
-  const loanName = (id: string) => demoAssets.loans.find((l) => l.id === id)!;
+  const loanName = (id: string) => profile.loans.find((l) => l.id === id)!;
   const p = a.pace;
   const balance = useApp((s) => s.minusBalance);
   const minusHistory = useApp((s) => s.minusHistory);
@@ -41,19 +41,19 @@ export function Goals() {
     try { setMinusBalance(mSign * Number(mAmount.replace(/\D/g, '')), mDate); setMForm(false); }
     catch (e) { setMError((e as Error).message); }
   };
-  const gap = Math.max(0, p.requiredMonthly - demoAssets.actualMonthly);
+  const gap = Math.max(0, p.requiredMonthly - profile.actualMonthly);
 
   return (
     <>
       <div className="stickytop">
-      <header className="top"><h1 className="title">목표</h1><span className="date num">{ymLabel(demoAssets.retireMonth)} 은퇴 · D-{a.retireDays.toLocaleString('ko-KR')}</span></header>
+      <header className="top"><h1 className="title">목표</h1><span className="date num">{ymLabel(profile.retireMonth)} 은퇴 · D-{a.retireDays.toLocaleString('ko-KR')}</span></header>
       <section className="verdict num">
-        <div className="q">은퇴 목표 페이스 (부채 0 + 저축 {manShort(demoAssets.savingsTarget)})</div>
+        <div className="q">은퇴 목표 페이스 (부채 0 + 저축 {manShort(profile.savingsTarget)})</div>
         <div className="a">필요한 속도의 <em>{p.ratioPct}%</em><br /><small>매달 {manShort(gap)} 더 필요해요</small></div>
         <div className="vbar" role="meter" aria-valuenow={p.ratioPct} aria-label="필요 페이스 대비"><i style={{ width: `${Math.min(100, p.ratioPct)}%` }} /><span className="tick" style={{ left: '80%' }} /></div>
-        <div className="vrow"><span>필요 <b>{manShort(p.requiredMonthly)}</b>/월</span><span>예상 <b>{manShort(demoAssets.actualMonthly)}</b>/월</span></div>
+        <div className="vrow"><span>필요 <b>{manShort(p.requiredMonthly)}</b>/월</span><span>예상 <b>{manShort(profile.actualMonthly)}</b>/월</span></div>
         <div className="evid">
-          <div className="row"><StatusText status={p.status} text={p.status === 'info' ? `${ymLabel(demoAssets.resumeMonth)} 상환 재개 전 · 목돈 준비 중` : undefined} /></div>
+          <div className="row"><StatusText status={p.status} text={p.status === 'info' ? `${ymLabel(profile.resumeMonth)} 상환 재개 전 · 목돈 준비 중` : undefined} /></div>
           <div className="row">마이너스통장 목표까지<span className="r">{manShort(a.minus.toGoal)} · {a.minus.daysLeft}일</span></div>
         </div>
       </section>
@@ -143,7 +143,7 @@ export function Goals() {
       </Section>
 
       <Section title="순자산" aside="매매가 − 보증금 − 대출 ± 마통">
-        {demoAssets.properties.map((p) => (
+        {profile.properties.map((p) => (
           <div className="loan num" key={p.name}>
             <span className="n">{p.name}</span><span className="v">{manShort(p.marketValue)}</span>
             <span className="s">보증금 {manShort(p.deposit)}</span><span className="s r">순 {manShort(p.marketValue - p.deposit)}</span>
@@ -151,7 +151,7 @@ export function Goals() {
         ))}
         <div className="loan num">
           <span className="n">합계</span><span className="v">{manShort(a.netWorth)}</span>
-          <span className="s">대출 −{manShort(demoAssets.loans.reduce((s, l) => s + l.balance, 0))} · 마통 {signedMan(balance)}</span><span />
+          <span className="s">대출 −{manShort(a.priority.reduce((s, l) => s + l.balance, 0))} · 마통 {signedMan(balance)}</span><span />
         </div>
       </Section>
     </>

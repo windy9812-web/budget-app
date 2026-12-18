@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'react';
 import { manShort, signedMan } from '../domain/money';
 import { useApp } from '../state/store';
 import { monthsBetween } from '../domain/period';
-import { demoAssets } from '../data/demo';
 import { Bar, Section } from '../ui/kit';
 import { useAssets } from './useAssets';
 
@@ -74,12 +73,13 @@ function PaceChart({ required, actual, from, months }: { required: number; actua
 export function PlanSections() {
   const a = useAssets();
   const p = a.pace;
-  const from = demoAssets.resumeMonth;
-  const months = monthsBetween(from, demoAssets.retireMonth);
+  const profile = useApp((s) => s.profile);
+  const from = profile.resumeMonth;
+  const months = monthsBetween(from, profile.retireMonth);
   const [table, setTable] = useState(false);
   const rows = useMemo(() => Array.from({ length: Math.ceil(months / 12) }, (_, i) => Math.min(months, (i + 1) * 12)), [months]);
   const balance = useApp((s) => s.minusBalance);
-  const savingsPct = Math.floor((a.savings * 100) / demoAssets.savingsTarget);
+  const savingsPct = Math.floor((a.savings * 100) / profile.savingsTarget);
 
   return (
     <>
@@ -87,11 +87,11 @@ export function PlanSections() {
         {table ? (
           <table className="tbl num">
             <thead><tr><th>시점</th><th>필요 누적</th><th>예상 누적</th></tr></thead>
-            <tbody>{rows.map((m) => <tr key={m}><td>{addMonths(from, m - 1).replace('-', '.')}</td><td>{eok(p.requiredMonthly * m)}</td><td>{eok(demoAssets.actualMonthly * m)}</td></tr>)}</tbody>
+            <tbody>{rows.map((m) => <tr key={m}><td>{addMonths(from, m - 1).replace('-', '.')}</td><td>{eok(p.requiredMonthly * m)}</td><td>{eok(profile.actualMonthly * m)}</td></tr>)}</tbody>
           </table>
         ) : (
           <div>
-            <PaceChart required={p.requiredMonthly} actual={demoAssets.actualMonthly} from={from} months={months} />
+            <PaceChart required={p.requiredMonthly} actual={profile.actualMonthly} from={from} months={months} />
             <div className="legend"><span><i className="k" />예상(지금 속도)</span><span><i className="k dash" />필요(목표 달성선)</span></div>
           </div>
         )}
@@ -104,7 +104,7 @@ export function PlanSections() {
           <div className="g2"><span>남은 부채 {manShort(a.debt.total)}</span><span>{balance < 0 ? `마통 ${manShort(-balance)} 포함` : '마통은 플러스 → 저축'}</span></div>
         </div>
         <div className="gauge">
-          <div className="g1"><span className="n">저축 {eok(demoAssets.savingsTarget)}</span><span className="v">{savingsPct}<small>%</small></span></div>
+          <div className="g1"><span className="n">저축 {eok(profile.savingsTarget)}</span><span className="v">{savingsPct}<small>%</small></span></div>
           <Bar pct={savingsPct} status="info" label="저축 목표 진행률" />
           <div className="g2"><span>현재 저축 {manShort(a.savings)}</span><span>{balance < 0 ? '마통이 마이너스라 0 (대출로 계산)' : '마통 플러스 잔액'}</span></div>
         </div>
