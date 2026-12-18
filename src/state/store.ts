@@ -33,7 +33,19 @@ export type AppState = {
   minusBalance: number;
   minusHistory: { date: string; from: number; to: number }[];
   setMinusBalance: (balance: number, date: string) => void;
+  /** 대출 상환(사용자 입력). 대출 잔액 = 기준 잔액 − Σ상환. */
+  repayments: Repayment[];
+  addRepayment: (r: Repayment) => void;
 };
+
+export type Repayment = { loanId: string; amount: number; date: string };
+
+/** 상환을 반영한 대출 잔액. */
+export function loanBalance(loanId: string, repayments: Repayment[]): number {
+  const l = demoAssets.loans.find((x) => x.id === loanId);
+  if (!l) return 0;
+  return l.balance - repayments.filter((r) => r.loanId === loanId).reduce((s, r) => s + r.amount, 0);
+}
 
 export type CapChange = { date: string; month: string; l2: string; from: number; to: number };
 
@@ -62,6 +74,12 @@ export function createAppStore(today: string) {
     capHistory: [],
     minusBalance: demoAssets.minus.balance,
     minusHistory: [],
+    repayments: [],
+    addRepayment: (r) => set((s) => {
+      if (!Number.isInteger(r.amount) || r.amount <= 0) throw new Error('상환 금액은 1원 이상 정수');
+      if (r.amount > loanBalance(r.loanId, s.repayments)) throw new Error('남은 잔액보다 많이 갚을 수 없어요');
+      return { repayments: [r, ...s.repayments] };
+    }),
     setMinusBalance: (balance, date) => {
       if (!Number.isInteger(balance)) throw new Error('잔액은 원 단위 정수');
       if (balance < -demoAssets.minus.limit) throw new Error(`한도(-${demoAssets.minus.limit.toLocaleString('ko-KR')}원)보다 낮을 수 없어요`);

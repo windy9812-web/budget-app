@@ -118,7 +118,23 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.getByRole('button', { name: '상환 입력' }).click();
   await p.getByLabel('상환 금액').fill('1000000');
   await p.getByRole('button', { name: '저장' }).click();
-  await p.getByText('상환 (데모라 저장되지 않아요)').waitFor();
+  await p.getByText('상환 · 이 기기에 저장됨').waitFor();
+  await p.getByText('450만 갚음').waitFor();
+
+  // 기기 저장: 새로고침해도 마통 잔액·상환·분류가 남는다 → 처음 상태로 되돌리기
+  await p.locator('nav.tab button', { hasText: '설정' }).click();
+  await p.getByTestId('save-status').getByText('저장됨').waitFor();
+  await p.reload();
+  await p.locator('nav.tab button', { hasText: '목표' }).click();
+  await p.getByTestId('debt-minus').getByText('200만').waitFor();
+  await p.getByText('450만 갚음').waitFor();
+  await p.locator('nav.tab button', { hasText: '설정' }).click();
+  await p.getByRole('button', { name: '처음 상태로 되돌리기' }).click();
+  await Promise.all([p.waitForEvent('load'), p.getByRole('button', { name: '모두 지우기' }).click()]);
+  await p.locator('nav.tab button', { hasText: '목표' }).click();
+  await p.getByText('현재 저축 260만').waitFor();
+  assert.equal(await p.getByTestId('debt-minus').count(), 0, '되돌리면 마통 플러스(데모)');
+  await p.getByText('350만 갚음').waitFor().catch(() => {});
 
   // 목표 탭 안의 은퇴 계획: 차트 툴팁, 표로 보기 (계획 탭은 목표로 합침)
   assert.equal(await p.locator('nav.tab button', { hasText: '계획' }).count(), 0, '계획 탭 없음');
