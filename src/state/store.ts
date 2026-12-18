@@ -27,6 +27,8 @@ export type AppState = {
   /** 상한 변경 이력(언제·어느 예산 월부터·얼마에서 얼마로). */
   capHistory: CapChange[];
   setCaps: (updates: { l2: string; cap: number }[]) => void;
+  /** 학습한 가맹점 규칙 삭제(이미 분류된 거래는 바꾸지 않는다). */
+  removeLearned: (match: string) => void;
 };
 
 export type CapChange = { date: string; month: string; l2: string; from: number; to: number };
@@ -54,6 +56,7 @@ export function createAppStore(today: string) {
     caps: demoCaps,
     learned: [],
     capHistory: [],
+    removeLearned: (match) => set((s) => ({ learned: s.learned.filter((r) => r.match !== match) })),
     setCaps: (updates) => set((s) => {
       const month = budgetMonthOf(s.today).key;
       const changes: CapChange[] = [];

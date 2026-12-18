@@ -252,3 +252,5 @@ dialog#sheet h3 { margin: 0 0 14px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .meter .fill, .hbar .track div, .chart .bar { forced-color-adjust: none; background: Highlight; fill: Highlight; } }
+
+.v2-link { font-size: 12px; font-weight: 600; color: #2457d6; text-decoration: none; margin-left: 8px; white-space: nowrap; }
