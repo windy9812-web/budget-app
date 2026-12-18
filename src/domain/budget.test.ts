@@ -6,8 +6,15 @@ describe('budgetStatus (CLAUDE.md §4)', () => {
     expect(budgetStatus({ ...P, used: 0, cap: 0, kind: 'variable', elapsed: 10 })).toBe('inactive');
     expect(budgetStatus({ ...P, used: 1, cap: 0, kind: 'variable', elapsed: 10 })).toBe('alarm');
   });
+  it('고정비·아이생활비는 상한과 정확히 같으면 정상(예정액 납부), 넘으면 위험', () => {
+    expect(budgetStatus({ ...P, used: 100_000, cap: 100_000, kind: 'child', elapsed: 1 })).toBe('ok');
+    expect(budgetStatus({ ...P, used: 100_001, cap: 100_000, kind: 'child', elapsed: 1 })).toBe('alarm');
+  });
+  it('변동비는 정확히 100%면 위험', () => {
+    expect(budgetStatus({ ...P, used: 100_000, cap: 100_000, kind: 'variable', elapsed: 30 })).toBe('alarm');
+  });
   it('정확히 100%는 위험, 99.99%는 주의', () => {
-    expect(budgetStatus({ ...P, used: 100_000, cap: 100_000, kind: 'fixed', elapsed: 30 })).toBe('alarm');
+    expect(budgetStatus({ ...P, used: 100_000, cap: 100_000, kind: 'variable', elapsed: 30 })).toBe('alarm');
     expect(budgetStatus({ ...P, used: 99_999, cap: 100_000, kind: 'fixed', elapsed: 30 })).toBe('warn');
   });
   it('정확히 80%는 주의, 그 아래 고정비는 정상(페이스 미적용)', () => {

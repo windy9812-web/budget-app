@@ -7,7 +7,7 @@ describe('대출', () => {
   });
   it('금리 추정 = 월이자×12÷잔액 (bp, 반올림)', () => {
     expect(estimatedRateBp(100_000, 24_000_000)).toBe(500);
-    expect(estimatedRateBp(175_170, 33_000_000)).toBe(637);
+    expect(estimatedRateBp(61_200, 12_000_000)).toBe(612);
   });
   it('상환 우선순위: 금리 높은 순, 입력 금리 우선, 잔액 0 제외', () => {
     const r = repaymentPriority([

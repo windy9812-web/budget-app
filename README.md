@@ -30,3 +30,14 @@ npm test
 - `js/store.js` — 저장, 예산 기간·하루 예산·경고·무지출 계산 (순수 로직)
 - `js/app.js` — 화면
 - `sw.js`, `manifest.webmanifest` — PWA
+
+## v2 데모 (개발 중)
+
+은퇴 준비 가계부 v2 화면 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/
+
+```
+npm install
+npm test        # 도메인 테스트
+npm run dev     # 개발 서버
+npm run build   # v2/ 로 빌드
+```

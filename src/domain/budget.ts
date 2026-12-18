@@ -6,12 +6,14 @@ export type BudgetKind = 'variable' | 'fixed' | 'child';
 
 /**
  * 예산 상태(CLAUDE.md §4). 비율은 정수 곱셈으로만 비교한다.
- * - 위험: 사용 ≥ 상한 / 주의: 사용 ≥ 80% 또는 (변동비만) 사용률 > 경과율 + 5%p
+ * - 위험: 사용 ≥ 상한(고정비·아이생활비는 사용 > 상한) / 주의: 사용 ≥ 80% 또는 (변동비만) 사용률 > 경과율 + 5%p
  */
 export function budgetStatus(a: { used: number; cap: number; kind: BudgetKind; elapsed: number; days: number }): Status {
   const { used, cap, kind, elapsed, days } = a;
   if (cap <= 0) return used > 0 ? 'alarm' : 'inactive';
-  if (used >= cap) return 'alarm';
+  // 고정비·아이생활비는 예정액을 그대로 내는 게 정상 → 넘을 때만 위험
+  if (kind === 'variable' ? used >= cap : used > cap) return 'alarm';
+  if (kind !== 'variable' && used === cap) return 'ok';
   if (used * 100 >= cap * 80) return 'warn';
   if (kind === 'variable' && used * days * 100 > cap * (elapsed * 100 + 5 * days)) return 'warn';
   return 'ok';

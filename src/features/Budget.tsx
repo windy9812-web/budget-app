@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { koreanWon, manShort, won } from '../domain/money';
+import type { BudgetRow } from '../domain/summary';
+import { kstDate } from '../domain/time';
+import { demoStats } from '../data/demo';
+import { useApp } from '../state/store';
+import { Bar, Section, StatusText, shortDate, monthLabel } from '../ui/kit';
+import { useSummary } from './useSummary';
+
+function Row({ r, tick }: { r: BudgetRow; tick?: number }) {
+  const [open, setOpen] = useState(false);
+  const txs = useApp((s) => s.txs);
+  const stats = demoStats[r.l2];
+  const over = r.used > r.cap;
+  const recent = open
+    ? txs.filter((t) => t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && t.direction === 'out').slice(0, 5)
+    : [];
+  return (
+    <div>
+      <button className="press crow" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="n">{r.l2}{r.status !== 'ok' && r.status !== 'inactive' && <StatusText status={r.status} />}</span>
+        <span className={`v${over ? ' over' : ''}`}>{manShort(r.used)}<small> / {manShort(r.cap)}</small></span>
+        <Bar pct={r.pct} status={r.status} tick={tick} label={`${r.l2} 사용률`} />
+        <span className="s"><span>{stats ? `12개월 평균 ${manShort(stats.avg)}` : r.topL3 ? `${r.topL3} ${r.count}건` : `${r.count}건`}</span><span>{r.pct}%</span></span>
+      </button>
+      {open && (
+        <div className="detail num">
+          {stats && (
+            <dl>
+              <div><dt>12개월 평균</dt><dd>{manShort(stats.avg)}</dd></div>
+              <div><dt>최소</dt><dd>{manShort(stats.min)}</dd></div>
+              <div><dt>최대</dt><dd>{manShort(stats.max)}</dd></div>
+            </dl>
+          )}
+          {recent.length ? (
+            <ul aria-label="최근 거래">
+              {recent.map((t) => (
+                <li key={t.id}><span>{shortDate(kstDate(t.occurredAt))} · {t.merchant ?? t.counterparty}</span><span>{won(t.amount)}</span></li>
+              ))}
+            </ul>
+          ) : <p style={{ margin: '8px 0 0' }}>이번 달 거래가 없어요.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Budget() {
+  const s = useSummary();
+  const v = s.variable;
+  const [, sm, sd] = s.period.start.split('-').map(Number);
+  const [, em, ed] = s.period.end.split('-').map(Number);
+  const group = (l1: BudgetRow['l1']) => s.rows.filter((r) => r.l1 === l1);
+  const sum = (rows: BudgetRow[]) => rows.reduce((a, r) => a + r.used, 0);
+  const capSum = (rows: BudgetRow[]) => rows.reduce((a, r) => a + r.cap, 0);
+  const fixed = group('고정비');
+  const child = group('아이생활비');
+
+  return (
+    <>
+      <header className="top">
+        <h1 className="title">이번 달</h1>
+        <span className="date num">{monthLabel(s.period.key)} · {sm}/{sd} ~ {em}/{ed} · {s.elapsed}/{s.days}일</span>
+      </header>
+      <section className="verdict num" style={{ paddingBottom: 16 }}>
+        <div className="q">변동비 남은 돈</div>
+        <div className="a" style={{ marginBottom: 12 }}>{manShort(v.remaining)}원 <small>· 하루 {koreanWon(v.daily)}</small></div>
+        <div className="vbar" role="meter" aria-valuenow={v.pct} aria-label="변동비 사용률">
+          <i className={v.used >= v.cap ? 'over' : ''} style={{ width: `${Math.min(100, v.pct)}%` }} />
+          <span className="tick" style={{ left: `${s.tickPct}%` }} />
+        </div>
+        <div className="vrow"><span><b>{manShort(v.used)}</b> / {manShort(v.cap)}</span><span>세로선 = 오늘까지 기준</span></div>
+      </section>
+      <Section title="변동비" aside="위험한 순 · 누르면 상세">
+        {group('변동비').map((r) => <Row key={r.l2} r={r} tick={s.tickPct} />)}
+      </Section>
+      <Section title="고정비" aside={`${manShort(sum(fixed))} / ${manShort(capSum(fixed))}`}>
+        {fixed.map((r) => <Row key={r.l2} r={r} />)}
+      </Section>
+      <Section title="아이생활비" aside={`${manShort(sum(child))} / ${manShort(capSum(child))}`}>
+        {child.map((r) => <Row key={r.l2} r={r} />)}
+      </Section>
+    </>
+  );
+}
