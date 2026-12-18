@@ -5,3 +5,4 @@ config/personal.local.json
 *.local.json
 tests/fixtures/sms/raw/
 *.local.py
+design/*.local.*
