@@ -1,0 +1,34 @@
+import type { DomainConfig } from '../config';
+import { kstParts, ym } from '../time';
+import type { ParsedSms, ProcessedSms } from '../sms/types';
+import { TELECOM } from './merchant-rules';
+
+const INSURANCE = /생명|생\d|생ㅇ|손해|손보|손ㅇ|손\d|화재|해상|라이프|보험/;
+
+type BankResult = Omit<ProcessedSms, keyof ParsedSms>;
+
+/** 우리은행 문자 분류(CLAUDE.md §3.1). 아이 이름 → 아이생활비, 공과금통장 출금 → 고정비/공과금. */
+export function classifyBank(p: ParsedSms, cfg: DomainConfig): BankResult {
+  if (p.kind !== 'bank_withdrawal') return { status: 'needs_review' };
+  const cp = p.counterparty ?? '';
+  const account = p.accountTail === cfg.utilityAccountTail ? 'utility' : 'other';
+
+  if (cfg.childName && cp.includes(cfg.childName)) {
+    const allowance = cfg.allocation.find((a) => a.to === 'child')?.amount;
+    const t = kstParts(p.occurredAt);
+    const support = cfg.childSupport;
+    if (p.amount === allowance) return { status: 'confirmed', account, l1: '아이생활비', l2: '용돈' };
+    if (support && ym(t.y, t.m) >= support.startMonth && p.amount === support.amount) {
+      return { status: 'confirmed', account, l1: '아이생활비', l2: '생활비 지원' };
+    }
+    return { status: 'needs_review', account, l1: '아이생활비', l2: '용돈' };
+  }
+
+  if (account === 'utility') {
+    const loan = cfg.loans.find((l) => l.interestMatch?.some((k) => cp.includes(k)));
+    if (loan) return { status: 'confirmed', account, l1: '고정비', l2: '공과금', l3: '대출이자', loanId: loan.id };
+    const l3 = TELECOM.test(cp) ? '통신비' : INSURANCE.test(cp) ? '보험료' : '기타';
+    return { status: 'confirmed', account, l1: '고정비', l2: '공과금', l3 };
+  }
+  return { status: 'needs_review', account };
+}
