@@ -44,3 +44,23 @@ describe('money', () => {
     expect(roundTo10k(235_000)).toBe(240_000);
   });
 });
+
+import { manShort, koreanWon } from './money';
+describe('짧은 금액 표기', () => {
+  it('만 단위 축약(소수 한 자리, 0이면 생략)', () => {
+    expect(manShort(1_310_000)).toBe('131만');
+    expect(manShort(162_000)).toBe('16.2만');
+    expect(manShort(57_000)).toBe('5.7만');
+    expect(manShort(30_000_000)).toBe('3,000만');
+    expect(manShort(300_000_000)).toBe('3억');
+    expect(manShort(298_100_000)).toBe('2억 9,810만');
+    expect(manShort(4_500)).toBe('4,500원');
+    expect(manShort(-2_000_000)).toBe('-200만');
+  });
+  it('읽는 금액(억·만·천)', () => {
+    expect(koreanWon(57_000)).toBe('5만 7천원');
+    expect(koreanWon(15_937)).toBe('1만 5천원');
+    expect(koreanWon(250_000_000)).toBe('2억 5,000만원');
+    expect(koreanWon(800)).toBe('800원');
+  });
+});

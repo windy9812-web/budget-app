@@ -208,7 +208,7 @@ type Tx = {
    - `정상`: 사용률 < 기간경과율 + 5%p
    - `주의`: 사용률 ≥ 80% 또는 페이스 초과(사용률 > 경과율 + 5%p)
    - **페이스 판정은 변동비에만** 적용한다. 고정비·아이생활비는 월초에 몰려 나가므로 청구액 대비 사용률만 본다(페이스 세로선 없음).
-   - `위험`: 사용률 ≥ 100%
+   - `위험`: 사용률 ≥ 100% (고정비·아이생활비는 상한을 **넘을 때만** 위험, 정확히 상한만큼 낸 건 정상)
 5. 월급날 분배: 생활비통장 이체액이 변동비+카드 사용의 실 잔고 → "생활비통장 예상 잔액"도 함께 표시.
 
 ---
@@ -317,7 +317,8 @@ tests/
 ```
 
 ## 9. 작업 방식
-- 명령: `npm test`(v2 도메인 Vitest + v1 node 테스트) / `npm run test:domain` / `npm run typecheck`. 이후 추가: `npm run dev` / `npm run e2e -- --trace off` / `npm run build`.
+- 명령: `npm test`(Vitest + v1 node 테스트) / `npm run typecheck` / `npm run dev`(개발 서버) / `npm run build`(→ `v2/`, Pages 데모) / `npm run e2e`(`npx vite preview --port 4173` 띄운 뒤 스모크).
+- 데모 날짜 고정: `?today=YYYY-MM-DD`. 데모 주소: `/budget-app/v2/`.
 - 개발 흐름: `.claude/skills`(Superpowers) — 계획 문서(`docs/superpowers/plans/`) → 실패하는 테스트 → 구현 → 검증.
 - 도메인 로직 변경 → 단위 테스트 먼저. 파서 변경 → 골든 픽스처 전부 통과 확인.
 - UI 변경 → 모바일(Flip6 390×~844)·태블릿 스크린샷으로 확인, 라이트/다크 둘 다.

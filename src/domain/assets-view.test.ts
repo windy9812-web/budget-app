@@ -1,0 +1,33 @@
+import { assetsView } from './assets-view';
+
+const a = {
+  retireMonth: '2035-12', resumeMonth: '2027-03', savingsTarget: 100_000_000, actualMonthly: 1_650_000,
+  minus: { limit: 10_000_000, balance: 2_600_000, goal: 5_000_000, goalDate: '2027-02-28' },
+  loans: [
+    { id: 'x', balance: 47_500_000, monthlyInterest: 190_000 },
+    { id: 'y', balance: 8_000_000, monthlyInterest: 52_000 },
+  ],
+  openingDebt: 60_000_000,
+  properties: [{ marketValue: 300_000_000, deposit: 20_000_000 }],
+};
+
+describe('assetsView — 목표 화면 집계', () => {
+  const v = assetsView(a, '2026-12-18');
+  it('마통 목표까지 남은 금액·남은 날·하루 필요액', () => {
+    expect(v.minus).toMatchObject({ toGoal: 2_400_000, daysLeft: 73, dailyNeeded: 32_877, pct: 52, usable: 12_600_000 });
+  });
+  it('총부채·상환률(기준 부채 대비)', () => {
+    expect(v.debt).toEqual({ total: 55_500_000, repaid: 4_500_000, pct: 7 });
+  });
+  it('우선 상환 = 금리 가장 높은 대출', () => {
+    expect(v.priority[0]!.id).toBe('y');
+  });
+  it('순자산·은퇴 페이스(재개 전이면 정보)', () => {
+    expect(v.netWorth).toBe(300_000_000 - 20_000_000 - 55_500_000 + 2_600_000);
+    expect(v.pace.status).toBe('info');
+    expect(v.pace.months).toBe(106);
+  });
+  it('은퇴 D-day', () => {
+    expect(v.retireDays).toBe(3300);
+  });
+});
