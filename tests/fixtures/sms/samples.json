@@ -4,61 +4,181 @@
     {
       "sender": "15889955",
       "text": "[Web발신]\n우리(5678)승인\n홍*동님\n8,500원 일시불\n12/17 06:15\n씨유(CU)OO점\n누적1,234,560원",
-      "expected": { "kind": "card_approval", "amount": 8500, "datetime": "12/17 06:15", "merchant": "씨유(CU)OO점", "l1": "변동비", "l2": "편의점", "l3": "CU" }
+      "expected": {
+        "kind": "card_approval",
+        "amount": 8500,
+        "datetime": "12/17 06:15",
+        "merchant": "씨유(CU)OO점",
+        "l1": "변동비",
+        "l2": "편의점",
+        "l3": "CU"
+      }
     },
     {
       "sender": "15889955",
       "text": "[Web발신]\n우리(5678)승인\n홍*동님\n16,800원 일시불\n12/17 12:34\n우아한형제들\n누적1,251,360원",
-      "expected": { "kind": "card_approval", "amount": 16800, "datetime": "12/17 12:34", "merchant": "우아한형제들", "l1": "변동비", "l2": "배달", "l3": "우아한형제들" }
+      "expected": {
+        "kind": "card_approval",
+        "amount": 16800,
+        "datetime": "12/17 12:34",
+        "merchant": "우아한형제들",
+        "l1": "변동비",
+        "l2": "배달",
+        "l3": "우아한형제들"
+      }
     },
     {
       "sender": "15889955",
       "text": "[Web발신]\n우리(5678)승인\n홍*동님\n53,550원 일시불\n12/18 06:34\nOO주유소\n누적1,304,910원",
-      "expected": { "kind": "card_approval", "amount": 53550, "datetime": "12/18 06:34", "merchant": "OO주유소", "l1": "변동비", "l2": "주유" }
+      "expected": {
+        "kind": "card_approval",
+        "amount": 53550,
+        "datetime": "12/18 06:34",
+        "merchant": "OO주유소",
+        "l1": "변동비",
+        "l2": "주유"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-11-25T13:06:00+09:00",
+      "text": "[Web발신]\n우리카드(1111)승인\n홍*동님\n369,540원\n아파트관리비-2610월-0000호",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 369540,
+        "datetime": "(수신 시각) 11/25 13:06",
+        "merchant": "아파트관리비-2610월-0000호",
+        "l1": "고정비",
+        "l2": "아파트관리비"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-12-14T09:49:00+09:00",
+      "text": "[Web발신]\n우리카드(2222)승인\n홍*동님\n11,000원 일시불\n(12월14일기준)\n누적1,000,000원\nKT-000001",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 11000,
+        "datetime": "12/14 (시간은 수신 시각 09:49)",
+        "merchant": "KT-000001",
+        "l1": "고정비",
+        "l2": "공과금",
+        "l3": "통신비"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-11-25T14:42:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n7,806원 일시불\n11/25 14:42\n씨제이올리브영주식회\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 7806,
+        "datetime": "11/25 14:42",
+        "merchant": "씨제이올리브영주식회",
+        "l1": "변동비",
+        "l2": "쇼핑",
+        "l3": "올리브영"
+      }
     }
   ],
   "samsung-card": [
     {
       "sender": "15888900",
       "text": "[Web발신]\n삼성1234승인 홍*동\n231,160원 일시불\n07/07 10:46 주식회사오늘\n누적231,160원",
-      "expected": { "kind": "card_approval", "amount": 231160, "datetime": "07/07 10:46", "merchant": "주식회사오늘", "l1": "변동비", "l2": "needs_review" }
+      "expected": {
+        "kind": "card_approval",
+        "amount": 231160,
+        "datetime": "07/07 10:46",
+        "merchant": "주식회사오늘",
+        "l1": "변동비",
+        "l2": "needs_review"
+      }
     },
     {
       "sender": "15888900",
       "text": "[Web발신]\n삼성1234승인 홍*동\n129,000원 일시불\n08/12 05:57 네이버파이낸\n누적129,000원",
-      "expected": { "kind": "card_approval", "amount": 129000, "datetime": "08/12 05:57", "merchant": "네이버파이낸", "l1": "변동비", "l2": "쇼핑", "l3": "네이버" }
+      "expected": {
+        "kind": "card_approval",
+        "amount": 129000,
+        "datetime": "08/12 05:57",
+        "merchant": "네이버파이낸",
+        "l1": "변동비",
+        "l2": "쇼핑",
+        "l3": "네이버"
+      }
     },
     {
       "sender": "15888900",
       "text": "[Web발신]\n삼성법인9999\n54,800원 일시불\n09/21 15:06 티머니개인택\n잔여한도1,945,200원",
-      "expected": { "kind": "corporate_card", "amount": 54800, "status": "ignored", "note": "법인카드는 개인 지출이 아님" }
+      "expected": {
+        "kind": "corporate_card",
+        "amount": 54800,
+        "status": "ignored",
+        "note": "법인카드는 개인 지출이 아님"
+      }
     },
     {
       "sender": "15888900",
       "text": "[Web발신]\n[삼성카드]\n사용포인트 2,956P\n결제대금에서 자동 차감\n잔여포인트 0P",
-      "expected": { "kind": "notice", "status": "ignored" }
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
     }
   ],
   "woori-bank": [
     {
       "sender": "15885000",
       "text": "[Web발신]\n우리 11/24 08:00\n*000000\n출금 270,000원\n기업-OO간병\n잔액 1,000,000원",
-      "expected": { "kind": "bank_withdrawal", "account": "utility", "amount": 270000, "datetime": "11/24 08:00", "counterparty": "기업-OO간병", "l1": "고정비", "l2": "공과금" }
+      "expected": {
+        "kind": "bank_withdrawal",
+        "account": "utility",
+        "amount": 270000,
+        "datetime": "11/24 08:00",
+        "counterparty": "기업-OO간병",
+        "l1": "고정비",
+        "l2": "공과금"
+      }
     },
     {
       "sender": "15885000",
       "text": "[Web발신]\n우리 11/25 03:07\n*000000\n출금 21,700원\n한화손ㅇㅇ2건\n잔액 978,300원",
-      "expected": { "kind": "bank_withdrawal", "account": "utility", "amount": 21700, "counterparty": "한화손ㅇㅇ2건", "l1": "고정비", "l2": "공과금", "l3": "보험료" }
+      "expected": {
+        "kind": "bank_withdrawal",
+        "account": "utility",
+        "amount": 21700,
+        "counterparty": "한화손ㅇㅇ2건",
+        "l1": "고정비",
+        "l2": "공과금",
+        "l3": "보험료"
+      }
     },
     {
       "sender": "15885000",
       "text": "[Web발신]\n우리 11/25 16:51\n*000000\n출금 175,170원\n삼성생명약대\n잔액 803,130원",
-      "expected": { "kind": "bank_withdrawal", "account": "utility", "amount": 175170, "counterparty": "삼성생명약대", "l1": "고정비", "l2": "공과금", "l3": "대출이자", "loanId": "me-samsunglife" }
+      "expected": {
+        "kind": "bank_withdrawal",
+        "account": "utility",
+        "amount": 175170,
+        "counterparty": "삼성생명약대",
+        "l1": "고정비",
+        "l2": "공과금",
+        "l3": "대출이자",
+        "loanId": "me-samsunglife"
+      }
     },
     {
       "sender": "15885000",
       "text": "[Web발신]\n우리 11/25 17:30\n*000000\n출금 1,623,426원\n삼성생11-005건\n잔액 500,000원",
-      "expected": { "kind": "bank_withdrawal", "account": "utility", "amount": 1623426, "counterparty": "삼성생11-005건", "l1": "고정비", "l2": "공과금", "l3": "보험료" }
+      "expected": {
+        "kind": "bank_withdrawal",
+        "account": "utility",
+        "amount": 1623426,
+        "counterparty": "삼성생11-005건",
+        "l1": "고정비",
+        "l2": "공과금",
+        "l3": "보험료"
+      }
     }
   ]
 }
