@@ -1,1 +1,14 @@
-{"type":"module","private":true,"name":"budget-app","scripts":{"test":"node --test tests/*.test.mjs"}}
+{
+  "type": "module",
+  "private": true,
+  "name": "budget-app",
+  "scripts": {
+    "test": "vitest run && node --test tests/*.test.mjs",
+    "test:domain": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
