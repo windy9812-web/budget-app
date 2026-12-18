@@ -309,6 +309,10 @@ type Tx = {
 - **빌드·배포**: APK는 **GitHub Actions**에서 빌드해 Releases에 올리고 폰에서 받아 설치(이 작업 공간엔 Android SDK 없음).
   서명 키는 Actions Secrets에 보관. GitHub Pages에는 **가짜 데이터 데모**만 올린다.
 - 화면 잠금: 앱 실행 시 지문/PIN(BiometricPrompt) 잠금 옵션.
+- **APK 빌드(구현됨)**: `capacitor.config.ts`(appId `io.github.retireledger`, webDir `v2`) + `android/`(Capacitor 7). `.github/workflows/android.yml`이
+  main에 앱 코드가 바뀌면 테스트 → 빌드 → `cap sync` → `assembleRelease` → **Releases에 `budget-app-2.0.N.apk`**(N = 실행 번호 = versionCode).
+  서명: 저장소의 `android/release.keystore`(PKCS12, 암호 보호) + Secret `ANDROID_KEYSTORE_PASSWORD`(암호는 저장소에 없음, 사용자가 따로 보관).
+  **키나 암호를 바꾸면 앱을 지워야 업데이트되고 기기 데이터가 사라진다** → 절대 교체하지 말 것. Secret이 없으면 빌드 확인만 하고 배포하지 않는다.
 
 ## 8. 폴더 구조 (목표)
 ```
