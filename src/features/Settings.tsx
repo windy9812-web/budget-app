@@ -5,6 +5,7 @@ import { kstDate } from '../domain/time';
 import { manShort, won } from '../domain/money';
 import { demoConfig } from '../data/demo';
 import { useApp } from '../state/store';
+import { deviceInfo, resetDeviceData, usePersistStatus } from '../state/device';
 import { Section, monthLabel } from '../ui/kit';
 import { useCapStats } from './useCapStats';
 import { useSummary } from './useSummary';
@@ -28,6 +29,12 @@ export function Settings() {
   const oldest = txs.length ? kstDate(Math.min(...txs.map((t) => t.occurredAt))) : '';
   const stats = useCapStats();
   const s = useSummary();
+  const saved = usePersistStatus();
+  const dev = deviceInfo();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const savedText = saved.error ?? (saved.lastSavedAt
+    ? `${new Date(saved.lastSavedAt + 9 * 3_600_000).toISOString().slice(5, 16).replace('-', '/').replace('T', ' ')} 저장됨`
+    : dev.hydrate.loaded ? '저장된 내용 불러옴' : dev.hydrate.error === 'unavailable' ? '이 브라우저는 저장 불가' : '바꾸면 자동 저장');
   const editable = caps.filter((c) => c.l1 === '변동비' || c.l1 === '아이생활비');
   const [draft, setDraft] = useState<Record<string, number>>({});
   const value = (l2: string) => draft[l2] ?? caps.find((c) => c.l2 === l2)!.cap;
@@ -109,6 +116,17 @@ export function Settings() {
         <div className="field"><span className="n">보관 기간<small>오래된 기록은 자동으로 정리돼요</small></span><span className="num" style={{ fontWeight: 600 }}>최근 {RETENTION_MONTHS / 12}년</span></div>
         <div className="field"><span className="n">가장 오래된 기록</span><span className="num" style={{ fontWeight: 600 }}>{oldest.slice(0, 7).replace('-', '년 ')}월</span></div>
         <div className="field"><span className="n">저장 위치<small>서버·클라우드로 보내지 않아요</small></span><span style={{ fontWeight: 600 }}>이 기기</span></div>
+        <div className="field" data-testid="save-status"><span className="n">자동 저장<small>{dev.persisted ? '브라우저가 임의로 지우지 않게 설정됨' : '앱 데이터 삭제·브라우저 정리 시 지워질 수 있어요'}</small></span>
+          <span className="num" style={{ fontWeight: 600, color: saved.error ? 'var(--status-alarm)' : undefined }}>{savedText}</span></div>
+        {!confirmReset ? (
+          <div className="row2"><button className="btn sub" onClick={() => setConfirmReset(true)}>처음 상태로 되돌리기</button></div>
+        ) : (
+          <div>
+            <div className="field"><span className="n">이 기기에 저장된 분류·입력·상한·잔액·상환이 모두 지워지고 처음 상태로 돌아가요.</span></div>
+            <div className="row2"><button className="btn sub" onClick={() => setConfirmReset(false)}>취소</button>
+              <button className="btn danger" onClick={() => void resetDeviceData()}>모두 지우기</button></div>
+          </div>
+        )}
         <div className="field"><span className="n">앱 버전</span><span className="num" style={{ fontWeight: 600 }}>v2 데모 · {__BUILD__}</span></div>
       </Section>
 

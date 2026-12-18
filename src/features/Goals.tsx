@@ -15,6 +15,16 @@ export function Goals() {
   const [loanId, setLoanId] = useState(a.priority[0]?.id ?? '');
   const [amount, setAmount] = useState('');
   const [done, setDone] = useState<string | null>(null);
+  const [rError, setRError] = useState<string | null>(null);
+  const addRepayment = useApp((s) => s.addRepayment);
+  const saveRepayment = () => {
+    const id = a.priority.some((x) => x.id === loanId) ? loanId : a.priority[0]?.id ?? '';
+    const amt = Number(amount.replace(/\D/g, ''));
+    try {
+      addRepayment({ loanId: id, amount: amt, date: today });
+      setDone(`${loanName(id).name}에 ${won(amt)} 상환 · 이 기기에 저장됨`); setForm(false); setAmount(''); setRError(null);
+    } catch (e) { setRError(e instanceof Error ? e.message : '저장하지 못했어요'); }
+  };
   const loanName = (id: string) => demoAssets.loans.find((l) => l.id === id)!;
   const p = a.pace;
   const balance = useApp((s) => s.minusBalance);
@@ -123,12 +133,12 @@ export function Goals() {
               <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" aria-label="상환 금액" />
             </div>
             <div className="row2">
-              <button className="btn sub" onClick={() => setForm(false)}>취소</button>
-              <button className="btn" disabled={!Number(amount.replace(/\D/g, ''))}
-                onClick={() => { setDone(`${loanName(loanId).name}에 ${won(Number(amount.replace(/\D/g, '')))} 상환 (데모라 저장되지 않아요)`); setForm(false); setAmount(''); }}>저장</button>
+              <button className="btn sub" onClick={() => { setForm(false); setRError(null); }}>취소</button>
+              <button className="btn" disabled={!Number(amount.replace(/\D/g, ''))} onClick={saveRepayment}>저장</button>
             </div>
           </div>
         )}
+        {rError && <div className="field"><StatusText status="alarm" text={rError} /></div>}
         {done && <div className="field"><StatusText status="ok" text={done} /></div>}
       </Section>
 

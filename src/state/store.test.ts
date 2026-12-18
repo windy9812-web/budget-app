@@ -87,3 +87,13 @@ describe('마이너스통장 현재 잔액 입력', () => {
     expect(() => s.getState().setMinusBalance(-999_000_000, '2026-12-18')).toThrow('한도');
   });
 });
+
+describe('상환 입력', () => {
+  it('상환하면 기록되고, 잔액보다 많이 갚을 수는 없다', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().addRepayment({ loanId: 'me-bank', amount: 500_000, date: '2026-12-18' });
+    expect(s.getState().repayments).toEqual([{ loanId: 'me-bank', amount: 500_000, date: '2026-12-18' }]);
+    expect(() => s.getState().addRepayment({ loanId: 'me-bank', amount: 999_999_999_999, date: '2026-12-18' })).toThrow(/잔액/);
+    expect(() => s.getState().addRepayment({ loanId: 'me-bank', amount: 0, date: '2026-12-18' })).toThrow();
+  });
+});

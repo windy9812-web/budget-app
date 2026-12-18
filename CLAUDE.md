@@ -1,7 +1,7 @@
 # CLAUDE.md — 은퇴 준비 가계부 (v2)
 
 > 이 문서는 이 저장소에서 일하는 Claude/개발자를 위한 **제품·설계·구현 규칙**이다.
-> 상태: **초안 v0.6** — `❓` 표시는 사용자 확인 대기 항목. 확정되면 표시를 지운다.
+> 상태: **초안 v0.7** — `❓` 표시는 사용자 확인 대기 항목. 확정되면 표시를 지운다.
 
 ### 확정된 결정
 | 항목 | 결정 |
@@ -10,6 +10,7 @@
 | 데이터 | **휴대폰에만 저장** (서버·클라우드 없음). 기기 이전은 암호화 백업 파일로만 |
 | 저장소 | **공개 유지**, 개인정보는 코드와 완전 분리 (§0-1) |
 | 기존 v1 | **v2로 대체**. v1의 카드문자 파서·경고·무지출 로직 중 쓸 만한 것은 이식 |
+| 기기 저장 | **IndexedDB에 자동 저장**(바꾸는 즉시, `src/data/adapter.ts` · `src/state/persist.ts`). 처음엔 데모 데이터로 시작, 설정 탭 '처음 상태로 되돌리기'로 삭제. 저장본이 손상되면 덮어쓰지 않음. 안드로이드는 같은 `DataAdapter` 모양의 SQLite 어댑터로 교체 |
 | 보관 기간 | 기기에 **최근 5년(60개 예산 월)** 보관, 더 오래된 기록은 자동 정리(`pruneHistory`) — 분석 탭에서 변화 비교 |
 
 ---
@@ -327,6 +328,7 @@ tests/
 
 ## 9. 작업 방식
 - 명령: `npm test`(Vitest + v1 node 테스트) / `npm run typecheck` / `npm run dev`(개발 서버) / `npm run build`(→ `v2/`, Pages 데모) / `npm run e2e`(`npx vite preview --port 4173` 띄운 뒤 스모크).
+- 저장 형식: `src/data/snapshot.ts`(`SNAPSHOT_VERSION`). 저장 항목을 바꾸면 버전을 올리고 `parseSnapshot`에 이전 규칙 + 테스트를 추가한다.
 - 데모 날짜 고정: `?today=YYYY-MM-DD`. 데모 주소: `/budget-app/v2/`. 화면 맨 아래 '빌드 YYYY-MM-DD HH:mm'으로 배포 버전 확인(Pages 캐시 약 10분).
 - v1 서비스 워커(`sw.js`)는 `/v2/` 요청을 가로채지 않는다(예전 화면 대체 표시 방지).
 - 개발 흐름: `.claude/skills`(Superpowers) — 계획 문서(`docs/superpowers/plans/`) → 실패하는 테스트 → 구현 → 검증.
