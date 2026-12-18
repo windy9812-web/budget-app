@@ -31,3 +31,11 @@ describe('assetsView — 목표 화면 집계', () => {
     expect(v.retireDays).toBe(3300);
   });
 });
+
+describe('assetsView — 마통 잔액이 음수면', () => {
+  it('부채에 더해지고 목표까지 남은 금액이 커진다', () => {
+    const v = assetsView({ ...a, minus: { ...a.minus, balance: -3_000_000 } }, '2026-12-18');
+    expect(v.debt.total).toBe(55_500_000 + 3_000_000);
+    expect(v.minus).toMatchObject({ phase: 'repaying', toGoal: 8_000_000, pct: 0, usable: 7_000_000 });
+  });
+});

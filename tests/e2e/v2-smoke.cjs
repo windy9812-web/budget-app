@@ -89,8 +89,22 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.locator('nav.tab button', { hasText: '예산' }).click();
   await p.locator('.crow', { hasText: '배달' }).getByText('/ 20만').waitFor();
 
-  // 목표: 상환 입력
+  // 목표: 마이너스통장 현재 잔액 입력 → 홈 계기판에도 반영, 한도 아래는 거절
   await p.locator('nav.tab button', { hasText: '목표' }).click();
+  await p.getByRole('button', { name: '현재 잔액 입력' }).click();
+  await p.getByLabel('마이너스통장 현재 잔액').fill('3100000');
+  await p.locator('.panel').getByRole('button', { name: '저장' }).first().click();
+  await p.getByText('+310만').first().waitFor();
+  await p.getByRole('button', { name: '현재 잔액 입력' }).click();
+  await p.getByRole('button', { name: '− 빌려 쓰는 중' }).click();
+  await p.getByLabel('마이너스통장 현재 잔액').fill('99000000');
+  await p.locator('.panel').getByRole('button', { name: '저장' }).first().click();
+  await p.getByText(/한도.*낮을 수 없어요/).waitFor();
+  await p.getByRole('button', { name: '취소' }).first().click();
+  await p.locator('nav.tab button', { hasText: '홈' }).click();
+  await p.locator('.gauge', { hasText: '마이너스통장' }).getByText('+310만').waitFor();
+  await p.locator('nav.tab button', { hasText: '목표' }).click();
+
   await p.getByRole('button', { name: '상환 입력' }).click();
   await p.getByLabel('상환 금액').fill('1000000');
   await p.getByRole('button', { name: '저장' }).click();

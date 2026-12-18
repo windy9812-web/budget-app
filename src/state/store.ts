@@ -6,7 +6,7 @@ import { pruneHistory } from '../domain/analysis';
 import { budgetMonthOf } from '../domain/period';
 import type { Category } from '../domain/sms/types';
 import { kstDate, kstEpoch } from '../domain/time';
-import { buildDemoHistory, buildDemoTxs, demoCaps, type AppTx } from '../data/demo';
+import { buildDemoHistory, buildDemoTxs, demoAssets, demoCaps, type AppTx } from '../data/demo';
 import type { BudgetCap } from '../domain/summary';
 
 /** 직접 입력: 급여(나/배우자)·상여금·대출 이자·세금. date는 'YYYY-MM-DD'. */
@@ -29,6 +29,10 @@ export type AppState = {
   setCaps: (updates: { l2: string; cap: number }[]) => void;
   /** 학습한 가맹점 규칙 삭제(이미 분류된 거래는 바꾸지 않는다). */
   removeLearned: (match: string) => void;
+  /** 마이너스통장 현재 잔액(원, 음수 = 빌려 쓰는 중). 사용자가 직접 입력한다. */
+  minusBalance: number;
+  minusHistory: { date: string; from: number; to: number }[];
+  setMinusBalance: (balance: number, date: string) => void;
 };
 
 export type CapChange = { date: string; month: string; l2: string; from: number; to: number };
@@ -56,6 +60,13 @@ export function createAppStore(today: string) {
     caps: demoCaps,
     learned: [],
     capHistory: [],
+    minusBalance: demoAssets.minus.balance,
+    minusHistory: [],
+    setMinusBalance: (balance, date) => {
+      if (!Number.isInteger(balance)) throw new Error('잔액은 원 단위 정수');
+      if (balance < -demoAssets.minus.limit) throw new Error(`한도(-${demoAssets.minus.limit.toLocaleString('ko-KR')}원)보다 낮을 수 없어요`);
+      set((s) => ({ minusBalance: balance, minusHistory: [{ date, from: s.minusBalance, to: balance }, ...s.minusHistory] }));
+    },
     removeLearned: (match) => set((s) => ({ learned: s.learned.filter((r) => r.match !== match) })),
     setCaps: (updates) => set((s) => {
       const month = budgetMonthOf(s.today).key;

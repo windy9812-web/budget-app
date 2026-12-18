@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { manShort, won } from '../domain/money';
+import { manShort, signedMan, won } from '../domain/money';
+import { useApp } from '../state/store';
 import { demoAssets } from '../data/demo';
 import { Bar, Section, StatusText } from '../ui/kit';
 import { useAssets } from './useAssets';
@@ -16,6 +17,20 @@ export function Goals() {
   const [done, setDone] = useState<string | null>(null);
   const loanName = (id: string) => demoAssets.loans.find((l) => l.id === id)!;
   const p = a.pace;
+  const balance = useApp((s) => s.minusBalance);
+  const minusHistory = useApp((s) => s.minusHistory);
+  const setMinusBalance = useApp((s) => s.setMinusBalance);
+  const today = useApp((s) => s.today);
+  const [mForm, setMForm] = useState(false);
+  const [mSign, setMSign] = useState<1 | -1>(1);
+  const [mAmount, setMAmount] = useState('');
+  const [mDate, setMDate] = useState(today);
+  const [mError, setMError] = useState<string | null>(null);
+  const openMinus = () => { setMSign(balance < 0 ? -1 : 1); setMAmount(String(Math.abs(balance))); setMDate(today); setMError(null); setMForm(true); };
+  const saveMinus = () => {
+    try { setMinusBalance(mSign * Number(mAmount.replace(/\D/g, '')), mDate); setMForm(false); }
+    catch (e) { setMError((e as Error).message); }
+  };
   const gap = Math.max(0, p.requiredMonthly - demoAssets.actualMonthly);
 
   return (
@@ -34,13 +49,36 @@ export function Goals() {
       </section>
       </div>
 
-      <Section title="마이너스통장" aside={`${m.goalDate.slice(5).replace('-', '/')}까지 목표`}>
+      <Section title="마이너스통장" aside={minusHistory[0] ? `${minusHistory[0].date.slice(5).replace('-', '/')} 입력` : `${m.goalDate.slice(5).replace('-', '/')}까지 목표`}>
         <div className="gauge">
-          <div className="g1"><span className="n">모으는 중</span><StatusText status="info" text={`${a.minus.pct}%`} />
-            <span className="v">+{manShort(m.balance)}<small>/ {manShort(m.goal)}</small></span></div>
+          <div className="g1"><span className="n">{balance >= 0 ? '모으는 중' : '빌려 쓰는 중'}</span>
+            <StatusText status={balance >= 0 ? 'info' : 'warn'} text={balance >= 0 ? `${a.minus.pct}%` : '부채에 포함'} />
+            <span className="v">{signedMan(balance)}<small>/ {manShort(m.goal)}</small></span></div>
           <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
           <div className="g2"><span>남은 {manShort(a.minus.toGoal)} · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
         </div>
+        {mForm ? (
+          <div>
+            <div className="seg" role="group" aria-label="잔액 부호" style={{ margin: '12px 16px 4px' }}>
+              <button aria-pressed={mSign === 1} onClick={() => setMSign(1)}>+ 플러스 잔액</button>
+              <button aria-pressed={mSign === -1} onClick={() => setMSign(-1)}>− 빌려 쓰는 중</button>
+            </div>
+            <label className="field num"><span className="n">현재 잔액<small>한도 {manShort(m.limit)}까지 마이너스 가능</small></span>
+              <input inputMode="numeric" value={mAmount} onChange={(e) => setMAmount(e.target.value)} aria-label="마이너스통장 현재 잔액" /></label>
+            <label className="field"><span className="n">기준일</span>
+              <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} aria-label="기준일"
+                style={{ font: 'inherit', padding: 8, borderRadius: 8, border: '1px solid var(--line-2)', background: 'var(--surface)' }} /></label>
+            {mError && <div className="field"><StatusText status="alarm" text={mError} /></div>}
+            <div className="row2"><button className="btn sub" onClick={() => setMForm(false)}>취소</button>
+              <button className="btn" disabled={mAmount.replace(/\D/g, '') === ''} onClick={saveMinus}>저장</button></div>
+          </div>
+        ) : (
+          <div className="row2"><button className="btn" onClick={openMinus}>현재 잔액 입력</button></div>
+        )}
+        {minusHistory.slice(0, 3).map((h, i) => (
+          <div className="loan num" key={i}><span className="n" style={{ fontWeight: 500 }}>{h.date.slice(5).replace('-', '/')} 입력</span>
+            <span className="v">{signedMan(h.to)}</span><span className="s">이전 {signedMan(h.from)}</span><span /></div>
+        ))}
         <div className="loan num"><span className="n">다음 입금</span><span className="v">{m.nextInflow.date.slice(5).replace('-', '/')}</span><span className="s">{m.nextInflow.label}</span><span /></div>
       </Section>
 
@@ -97,7 +135,7 @@ export function Goals() {
         ))}
         <div className="loan num">
           <span className="n">합계</span><span className="v">{manShort(a.netWorth)}</span>
-          <span className="s">대출 −{manShort(demoAssets.loans.reduce((s, l) => s + l.balance, 0))} · 마통 +{manShort(m.balance)}</span><span />
+          <span className="s">대출 −{manShort(demoAssets.loans.reduce((s, l) => s + l.balance, 0))} · 마통 {signedMan(balance)}</span><span />
         </div>
       </Section>
     </>

@@ -71,3 +71,19 @@ describe('학습 규칙 삭제', () => {
     expect(s.getState().txs.find((x) => x.id === t.id)!.l2).toBe('쇼핑');
   });
 });
+
+describe('마이너스통장 현재 잔액 입력', () => {
+  it('입력하면 잔액이 바뀌고 이력(날짜·이전·새 잔액)이 남는다', () => {
+    const s = createAppStore('2026-12-18');
+    const before = s.getState().minusBalance;
+    s.getState().setMinusBalance(3_100_000, '2026-12-18');
+    expect(s.getState().minusBalance).toBe(3_100_000);
+    expect(s.getState().minusHistory[0]).toEqual({ date: '2026-12-18', from: before, to: 3_100_000 });
+  });
+  it('음수(빌려 쓰는 중)도 입력할 수 있고 한도 밑으로는 못 내려간다', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().setMinusBalance(-4_000_000, '2026-12-18');
+    expect(s.getState().minusBalance).toBe(-4_000_000);
+    expect(() => s.getState().setMinusBalance(-999_000_000, '2026-12-18')).toThrow('한도');
+  });
+});
