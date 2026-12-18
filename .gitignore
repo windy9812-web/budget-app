@@ -6,3 +6,5 @@ config/personal.local.json
 tests/fixtures/sms/raw/
 *.local.py
 design/*.local.*
+design/**/*.local.*
+design/**/assets/
