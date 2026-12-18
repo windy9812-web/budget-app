@@ -4,12 +4,14 @@ import { classifyMerchant, type LearnedRule } from '../classify/merchant-rules';
 import { parseSamsungCard } from './parse-samsung-card';
 import { parseWooriBank } from './parse-woori-bank';
 import { parseWooriCard } from './parse-woori-card';
+import { normalizeSmsText } from './common';
 import type { ParsedSms, ProcessedSms, SmsInput } from './types';
 
 const digits = (s: string) => s.replace(/\D/g, '');
 
 /** 발신번호로 어댑터를 고른다. 화이트리스트 밖이면 not_tracked. */
-export function parseSms(input: SmsInput, cfg: DomainConfig): ParsedSms {
+export function parseSms(raw: SmsInput, cfg: DomainConfig): ParsedSms {
+  const input = { ...raw, text: normalizeSmsText(raw.text) };
   const s = digits(input.sender);
   const { wooriCard, samsungCard, wooriBank } = cfg.smsSenders;
   if (s === digits(wooriCard)) return parseWooriCard(input);

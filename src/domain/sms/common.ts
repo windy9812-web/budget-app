@@ -29,3 +29,38 @@ export function noticeSms(input: SmsInput, issuer: ParsedSms['issuer']): ParsedS
 
 /** 'MM월 DD일 기준' / '(M월D일기준)' — 날짜만 있는 줄. */
 export const KO_DATE_LINE = /^\(?(\d{1,2})월\s*(\d{1,2})일\s*기준\)?$/;
+
+/** RCS(채팅+) 카드형 메시지: 본문이 JSON이고 글은 TextView.text 안에 있다(줄바꿈이 '\\n' 글자로 올 때도 있음). */
+function rcsText(body: string): string | undefined {
+  const t = body.trim();
+  if (!t.startsWith('{')) return undefined;
+  let o: unknown;
+  try { o = JSON.parse(t); } catch { return undefined; }
+  const out: string[] = [];
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v || typeof v !== 'object') return;
+    const r = v as Record<string, unknown>;
+    if (r.widget === 'TextView' && typeof r.text === 'string') out.push(r.text);
+    Object.values(r).forEach(walk);
+  };
+  walk(o);
+  return out.join('\n').replace(/\\n/g, '\n');
+}
+
+/**
+ * 파서에 넘기기 전 본문 정리: RCS JSON → 글, '● 우리카드 이용안내' 같은 머리줄 제거,
+ * '[ 취소완료 ]' + 다음 줄 '우리카드(1234)' → '취소완료 우리카드(1234)'.
+ */
+export function normalizeSmsText(text: string): string {
+  const lines = (rcsText(text) ?? text).split(/\r?\n/).map((l) => l.trim());
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]!;
+    if (/^●/.test(l)) continue;
+    const c = l.match(/^\[\s*(취소완료|승인취소)\s*\]$/);
+    if (c && lines[i + 1]) { out.push(`${c[1]} ${lines[i + 1]}`); i++; continue; }
+    out.push(l);
+  }
+  return out.join('\n');
+}
