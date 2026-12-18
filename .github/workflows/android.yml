@@ -1,6 +1,7 @@
 # 안드로이드 앱(APK) 빌드 → GitHub Releases에 올림. 폰에서 Releases의 최신 APK를 받아 설치한다.
 # 서명: android/release.keystore(암호 보호) + Secret ANDROID_KEYSTORE_PASSWORD.
 # Secret이 없으면 빌드만 확인하고(서명 안 된 APK는 내려받기용 artifact로만) 배포하지 않는다.
+# 수동 재빌드: Actions → Android APK → Run workflow (또는 이 파일/앱 코드 변경 push).
 name: Android APK
 
 on:
