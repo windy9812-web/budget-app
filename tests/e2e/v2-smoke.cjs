@@ -24,6 +24,18 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   assert.equal(await p.locator('nav.tab .dot').textContent(), '3');
   await p.getByText('학습한 규칙 1개').waitFor();
 
+  // 분류 고치기: 확정된 거래 검색 → 다른 항목으로 → 같은 가맹점 모두 + 학습
+  await p.getByLabel('가맹점 검색').fill('오일뱅크');
+  await p.locator('.fixrow').first().click();
+  const fix = p.getByRole('dialog', { name: '분류 고치기' });
+  await fix.getByRole('button', { name: '문화', exact: true }).click();
+  assert.equal(await fix.count(), 0, '고치면 시트가 닫힘');
+  assert.ok((await p.locator('.fixrow').allInnerTexts()).every((t) => t.includes('문화')), '같은 가맹점 모두 문화로');
+  await p.getByText('학습한 규칙 2개').waitFor();
+  await p.locator('.fixrow').first().click();
+  await fix.getByRole('button', { name: '주유', exact: true }).click(); // 되돌리기
+  await p.getByLabel('가맹점 검색').fill('');
+
   // 문자 원문 보기
   await p.locator('.card').first().getByRole('button', { name: '문자 원문' }).click();
   await p.locator('.raw').first().waitFor();
@@ -86,6 +98,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.locator('.chg', { hasText: '배달' }).getByText('이전 150,000원').waitFor();
   // 설정: 학습 규칙 보이고 삭제 가능, 빌드 시각 표시
   await p.getByRole('button', { name: '주식회사오늘 규칙 삭제' }).click();
+  await p.getByRole('button', { name: /오일뱅크.* 규칙 삭제/ }).click();
   await p.getByText('분류 탭에서 한 번 고른 가맹점이').waitFor();
   await p.getByText(/v2 데모 · \d{4}-\d{2}-\d{2}/).waitFor();
   await p.locator('nav.tab button', { hasText: '예산' }).click();

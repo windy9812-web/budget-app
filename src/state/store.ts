@@ -25,6 +25,8 @@ export type AppState = {
   learned: LearnedRule[];
   classify: (id: string, c: Category) => void;
   ignore: (id: string) => void;
+  /** 확정·무시된 거래의 분류 고치기. all = 같은 가맹점(은행은 상대방) 거래 전부 + 가맹점이면 학습. */
+  reclassify: (id: string, c: Category | 'ignore', all: boolean) => void;
   addEntry: (e: Entry) => void;
   /** 상한 변경 이력(언제·어느 예산 월부터·얼마에서 얼마로). */
   capHistory: CapChange[];
@@ -139,6 +141,20 @@ export function createAppStore(today: string) {
         return t.id === id || sameMerchant ? { ...t, ...c, status: 'confirmed' as const } : t;
       });
       const learned = target.merchant
+        ? [...s.learned.filter((r) => r.match !== target.merchant), { match: target.merchant, ...c }]
+        : s.learned;
+      return { txs, learned };
+    }),
+    reclassify: (id, c, all) => set((s) => {
+      const target = s.txs.find((t) => t.id === id);
+      if (!target) return s;
+      const keyOf = (t: AppTx) => (t.merchant ? `m:${normalizeMerchant(t.merchant)}` : t.counterparty ? `c:${t.counterparty}` : undefined);
+      const key = keyOf(target);
+      const hit = (t: AppTx) => t.id === id || (all && key !== undefined && t.source === 'sms' && keyOf(t) === key && (c === 'ignore' || t.status !== 'ignored'));
+      const txs = s.txs.map((t) => !hit(t) ? t
+        : c === 'ignore' ? { ...t, status: 'ignored' as const }
+        : { ...t, l1: c.l1, l2: c.l2, l3: c.l3, status: 'confirmed' as const });
+      const learned = all && c !== 'ignore' && target.merchant
         ? [...s.learned.filter((r) => r.match !== target.merchant), { match: target.merchant, ...c }]
         : s.learned;
       return { txs, learned };

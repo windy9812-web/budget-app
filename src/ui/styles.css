@@ -251,3 +251,20 @@ nav.tab .dot { position: absolute; top: -3px; right: 4px; min-width: 16px; heigh
 .field.check { cursor: pointer; }
 .field.check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
 .field .btn .i { width: 15px; height: 15px; vertical-align: -3px; }
+
+/* 분류 고치기 */
+.fixsearch { padding: 10px 16px 6px; }
+.fixsearch input { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); }
+.fixrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 16px; border-top: 1px solid var(--line); }
+.fixrow .n { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fixrow .n small { display: block; color: var(--ink-3); font-size: 12px; font-weight: 400; }
+.fixrow .v { font-weight: 600; flex: none; }
+.fixrow .v.off { color: var(--ink-3); text-decoration: line-through; }
+.fixmore { display: block; margin: 8px 16px 12px; width: calc(100% - 32px); }
+.detail li:has(.txbtn) { padding: 0; }
+.txbtn { all: unset; cursor: pointer; display: flex; justify-content: space-between; width: 100%; padding: 7px 0; }
+.txbtn:active { background: var(--layer); }
+.txhint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+.regroup { padding: 4px 16px 6px; }
+.regroup .rt { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+.regroup .chips { margin-top: 6px; }

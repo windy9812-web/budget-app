@@ -24,6 +24,36 @@ describe('앱 상태: 1탭 분류와 학습', () => {
   });
 });
 
+describe('분류 고치기(확정·무시된 거래)', () => {
+  const pick = (s: ReturnType<typeof createAppStore>) => s.getState().txs.find((x) => x.status === 'confirmed' && x.l2 === '편의점' && x.merchant)!;
+  it('한 건만 바꾸면 그 거래만 바뀌고 학습하지 않는다', () => {
+    const s = createAppStore('2026-12-18');
+    const t = pick(s);
+    const others = s.getState().txs.filter((x) => x.id !== t.id && x.merchant === t.merchant).length;
+    s.getState().reclassify(t.id, { l1: '변동비', l2: '마트', l3: '기타' }, false);
+    expect(s.getState().txs.find((x) => x.id === t.id)).toMatchObject({ l2: '마트', l3: '기타', status: 'confirmed' });
+    expect(s.getState().txs.filter((x) => x.merchant === t.merchant && x.l2 === '편의점').length).toBe(others);
+    expect(s.getState().learned).toEqual([]);
+  });
+  it('같은 가맹점 모두 바꾸면 과거 거래까지 바뀌고 다음부터도 그 분류로 학습한다', () => {
+    const s = createAppStore('2026-12-18');
+    const t = pick(s);
+    s.getState().reclassify(t.id, { l1: '변동비', l2: '마트' }, true);
+    const same = s.getState().txs.filter((x) => x.merchant === t.merchant && x.status !== 'ignored');
+    expect(same.length).toBeGreaterThan(0);
+    expect(same.every((x) => x.l2 === '마트' && x.l3 === undefined && x.status === 'confirmed')).toBe(true);
+    expect(s.getState().learned).toEqual([{ match: t.merchant, l1: '변동비', l2: '마트' }]);
+  });
+  it('무시로 바꾸거나, 무시한 거래를 다시 분류할 수 있다', () => {
+    const s = createAppStore('2026-12-18');
+    const t = pick(s);
+    s.getState().reclassify(t.id, 'ignore', false);
+    expect(s.getState().txs.find((x) => x.id === t.id)!.status).toBe('ignored');
+    s.getState().reclassify(t.id, { l1: '변동비', l2: '편의점' }, false);
+    expect(s.getState().txs.find((x) => x.id === t.id)!.status).toBe('confirmed');
+  });
+});
+
 describe('직접 입력(급여·상여금·이자·세금)', () => {
   it('입력하면 확정 거래로 추가된다', () => {
     const s = createAppStore('2026-12-18');
