@@ -66,9 +66,18 @@ if (income) {
 }
 txs.sort((a, b) => b.occurredAt - a.occurredAt);
 
-// 3) 상한: 카드 문자가 처음부터 있는 끝난 예산 월만
-const firstCard = Math.min(...txs.filter((t) => t.source === 'sms' && t.kind === 'card_approval').map((t) => t.occurredAt));
-const fullMonths = monthKeys(current.key, 13).slice(0, -1).filter((k) => budgetMonthOf(k + '-21').start >= kstDate(firstCard));
+// 3) 상한: 최근 12개 끝난 예산 월 중 카드 문자가 빠짐없이 있는 달만(백업에 빈 기간이 있을 수 있음)
+const DAY = 86_400_000;
+const cardTimes = txs.filter((t) => t.source === 'sms' && t.kind === 'card_approval').map((t) => t.occurredAt).sort((a, b) => a - b);
+const covered = (k: string) => {
+  const bm = budgetMonthOf(k + '-21');
+  const from = kstEpoch(...(bm.start.split('-').map(Number) as [number, number, number]), 0);
+  const to = kstEpoch(...(bm.end.split('-').map(Number) as [number, number, number]), 23);
+  const near = cardTimes.filter((t) => t >= from - 10 * DAY && t <= to + 10 * DAY);
+  if (!near.length || near[0]! > from + 5 * DAY || near[near.length - 1]! < to - 5 * DAY) return false;
+  return near.every((t, i) => i === 0 || t - near[i - 1]! <= 15 * DAY);
+};
+const fullMonths = monthKeys(current.key, 13).slice(0, -1).filter(covered);
 const series = monthlySeries(txs, fullMonths);
 const caps = defaultCaps.map((c) => {
   if (c.l1 === '아이생활비' && c.l2 === '용돈') return { ...c, cap: P.profile.allocation.child };

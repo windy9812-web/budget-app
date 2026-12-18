@@ -178,6 +178,102 @@
         "kind": "card_approval",
         "l2": "배달"
       }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "{\"messageHeader\": \"[Web발신]\", \"card\": \"open_rich_card\", \"layout\": {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"ImageView\", \"mediaUrl\": \"https://example.invalid/logo.png\"}, {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"TextView\", \"text\": \"● 우리카드 이용안내\\\\n우리카드(5678)체크승인\\\\n홍*동님\\\\n8,000원 \\\\n02/10 11:27\\\\n씨유(CU)테스트점\"}]}]}}",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 8000,
+        "l2": "편의점"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "{\"messageHeader\": \"[Web발신]\", \"card\": \"open_rich_card\", \"layout\": {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"ImageView\", \"mediaUrl\": \"https://example.invalid/logo.png\"}, {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"TextView\", \"text\": \"● 우리카드 이용안내\\\\n[ 취소완료 ]\\\\n우리카드(5678)\\\\n홍*동님\\\\n32,000원\\\\n02월04일 기준\\\\n네이버페이-네이버\"}]}]}}",
+      "expected": {
+        "kind": "card_cancel",
+        "amount": 32000
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "{\"messageHeader\": \"[Web발신]\", \"card\": \"open_rich_card\", \"layout\": {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"ImageView\", \"mediaUrl\": \"https://example.invalid/logo.png\"}, {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"TextView\", \"text\": \"● 우리카드 이용안내\\\\n우리카드(5678) 승인\\\\n홍*동님\\\\n5,000원 일시불\\\\n02/10 09:00\\\\n씨유(CU)테스트점\"}]}]}}",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 5000
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "{\"messageHeader\": \"[Web발신]\", \"card\": \"open_rich_card\", \"layout\": {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"ImageView\", \"mediaUrl\": \"https://example.invalid/logo.png\"}, {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"TextView\", \"text\": \"● 우리카드 이용안내\\\\n승인거절 우리BC(5678) 홍*동님 분실도난 위변조 신고카드\"}]}]}}",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "홍*동님 02월10일 즉시결제 처리가 완료되었습니다. -우리카드-",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n테스트축산업협동조*\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "마트",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n주식회사 버킷플레이\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "쇼핑",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n(주)티웨이항공\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "교통",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n(주)호텔롯데 롯데월드\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "문화",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n테스트대학교부속\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "의료",
+        "status": "confirmed"
+      }
     }
   ],
   "samsung-card": [
@@ -358,6 +454,15 @@
         "kind": "bank_deposit",
         "amount": 1000000,
         "status": "ignored"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2025-02-10T12:00:00+09:00",
+      "text": "{\"messageHeader\": \"[Web발신]\", \"card\": \"open_rich_card\", \"layout\": {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"ImageView\", \"mediaUrl\": \"https://example.invalid/logo.png\"}, {\"widget\": \"LinearLayout\", \"children\": [{\"widget\": \"TextView\", \"text\": \"[우리은행] *000000 02/10 10:45 인터넷뱅킹 출금 153,000원 기업-OO간병\"}]}]}}",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "amount": 153000
       }
     }
   ]

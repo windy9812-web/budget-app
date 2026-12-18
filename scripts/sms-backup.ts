@@ -12,9 +12,10 @@ const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: str
 export function readSmsBackup(path: string, senders: string[]): SmsInput[] {
   const xml = readFileSync(path, 'utf8');
   const out: SmsInput[] = [];
-  for (const m of xml.matchAll(/<sms\s([^>]*?)\/>/g)) {
+  // 속성 값은 "…" 또는 '…'(RCS 본문 JSON은 작은따옴표로 저장됨)
+  for (const m of xml.matchAll(/<sms\s((?:[^>"']|"[^"]*"|'[^']*')*?)\/>/g)) {
     const attrs: Record<string, string> = {};
-    for (const a of m[1]!.matchAll(/(\w+)="([^"]*)"/g)) attrs[a[1]!] = decode(a[2]!);
+    for (const a of m[1]!.matchAll(/(\w+)=(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1]!] = decode(a[2] ?? a[3] ?? '');
     const sender = (attrs.address ?? '').replace(/\D/g, '');
     if (attrs.type !== '1' || !senders.includes(sender)) continue; // 받은 문자 + 화이트리스트만
     out.push({ sender, text: attrs.body ?? '', receivedAt: Number(attrs.date) });

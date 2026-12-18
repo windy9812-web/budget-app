@@ -2,11 +2,11 @@ import { parseWon } from '../money';
 import { AMOUNT_LINE, DATETIME_LINE, KO_DATE_LINE, noticeSms, smsLines, smsTime, unknownSms } from './common';
 import type { ParsedSms, SmsInput } from './types';
 
-const HEADER = /^우리(?:카드)?\((\d{4})\)(체크)?(승인|취소|거절|매출접수)/;
+const HEADER = /^우리(?:카드)?\((\d{4})\)\s*(체크)?(승인|취소|거절|매출접수)/;
 /** 취소 변형: '취소완료 우리(1234)' / '승인취소 우리(1234)' */
 const CANCEL_HEADER = /^(?:취소완료|승인취소)\s*우리(?:카드)?\((\d{4})\)/;
-/** 결제 예정 금액·결제일·인증번호 안내 */
-const NOTICE = /결제금액|결제일은|인증번호/;
+/** 결제 예정 금액·결제일·인증번호·승인거절·즉시결제·명세서 안내 */
+const NOTICE = /결제금액|결제일|인증번호|승인거절|즉시결제|스마트명세서/;
 
 /** 우리카드(1588-9955): 기본형 / 관리비형(날짜 없음) / 기준일형(가맹점이 누적 뒤) / 체크승인. */
 export function parseWooriCard(input: SmsInput): ParsedSms {
