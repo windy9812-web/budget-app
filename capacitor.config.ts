@@ -5,7 +5,9 @@ const config: CapacitorConfig = {
   appId: 'io.github.retireledger',
   appName: '은퇴 가계부',
   webDir: 'v2',
-  android: { allowMixedContent: false },
+  backgroundColor: '#f5f6f8',
+  // 안드로이드 15+ 전체 화면(edge-to-edge)에서 앱이 상단 상태 표시줄(시간·배터리) 아래로 들어가지 않게 여백을 둔다
+  android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: 'force' },
 };
 
 export default config;

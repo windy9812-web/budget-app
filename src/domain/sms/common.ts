@@ -21,3 +21,11 @@ export function smsTime(receivedAt: number, m?: number, d?: number, hh?: number,
 export function unknownSms(input: SmsInput, issuer: ParsedSms['issuer']): ParsedSms {
   return { kind: 'unknown', issuer, amount: 0, direction: 'out', occurredAt: input.receivedAt, timeSource: 'received' };
 }
+
+/** 안내 문자(결제 예정 금액·수수료·서비스 변경·빈 본문 등) — 지출 아님, 저장만 하고 무시. */
+export function noticeSms(input: SmsInput, issuer: ParsedSms['issuer']): ParsedSms {
+  return { kind: 'notice', issuer, amount: 0, direction: 'out', occurredAt: input.receivedAt, timeSource: 'received' };
+}
+
+/** 'MM월 DD일 기준' / '(M월D일기준)' — 날짜만 있는 줄. */
+export const KO_DATE_LINE = /^\(?(\d{1,2})월\s*(\d{1,2})일\s*기준\)?$/;

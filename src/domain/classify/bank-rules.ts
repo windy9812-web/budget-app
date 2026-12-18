@@ -11,9 +11,11 @@ type BankResult = Omit<ProcessedSms, keyof ParsedSms>;
 
 /** 우리은행 문자 분류(CLAUDE.md §3.1). 아이 이름 → 아이생활비, 가스 → 관리비/가스요금, 공과금통장 출금 → 고정비/공과금. */
 export function classifyBank(p: ParsedSms, cfg: DomainConfig): BankResult {
-  if (p.kind !== 'bank_withdrawal') return { status: 'needs_review' };
   const cp = p.counterparty ?? '';
   const account = p.accountTail === cfg.utilityAccountTail ? 'utility' : 'other';
+  // 내 계좌끼리 옮긴 돈(입금·출금) → 지출·수입 아님
+  if (cp && cfg.selfNames?.some((n) => n && cp === n)) return { status: 'ignored', account };
+  if (p.kind !== 'bank_withdrawal') return { status: 'needs_review' };
 
   if (cfg.childName && cp.includes(cfg.childName)) {
     const allowance = cfg.allocation.find((a) => a.to === 'child')?.amount;

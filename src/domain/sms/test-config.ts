@@ -13,5 +13,6 @@ export const testConfig: DomainConfig = {
   childSupport: { amount: 500_000, startMonth: '2026-03' },
   localMerchants: { 마트: ['동네마트'], '카페&외식': ['단골식당'], 주유: ['동네주유소'] },
   loans: [{ id: 'me-samsunglife', interestMatch: ['약대'] }, { id: 'me-bank' }],
+  selfNames: ['홍길순'],
   smsSenders: { wooriCard: '15889955', samsungCard: '15888900', wooriBank: '15885000' },
 };

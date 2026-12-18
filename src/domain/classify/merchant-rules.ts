@@ -19,32 +19,39 @@ export const DEFAULT_RULES: Rule[] = [
   v(/세븐일레븐|7-?ELEVEN/i, '편의점', '세븐일레븐'),
   v(/GS더프레시|지에스더프레시/, '마트', 'GS더프레시'),
   v(/하나로마트|농협하나로|하나로클럽/, '마트', '농협하나로'),
+  v(/축산업협동조합|축협/, '마트', '축협'),
   v(/이마트/, '마트', '이마트'),
   v(/SSG|에스에스지/i, '마트', 'SSG'),
   v(/^네이버|NAVER/i, '쇼핑', '네이버'),
   v(/신세계/, '쇼핑', '신세계'),
   v(/다이소/, '쇼핑', '다이소'),
+  v(/무인양품|아이파크몰|오늘의집|버킷플레이스/, '쇼핑', '기타'),
   v(/올리브영/, '쇼핑', '올리브영'),
-  v(/우아한형제들|배달의민족|배민/, '배달', '우아한형제들'),
+  v(/우아한형제|배달의민족|배민/, '배달', '우아한형제들'),
   v(/쿠팡이츠|요기요/, '배달', '기타'),
-  v(/KTX|코레일|SRT|에스알/i, '교통', '기차'),
+  v(/KTX|코레일|SRT|에스알|한국철도공사/i, '교통', '기차'),
   v(/대한항공/, '교통', '대한항공'),
   v(/제주항공/, '교통', '제주항공'),
-  v(/티머니|택시|카카오T|버스/, '교통', '기타'),
+  v(/아시아나항공/, '교통', '아시아나항공'),
+  v(/티머니|택시|카카오T|버스|지하철/, '교통', '기타'),
   v(/오일뱅크/, '주유', '오일뱅크'),
   v(/에스오일|S-?OIL/i, '주유', '에스오일'),
   v(/주유소|칼텍스|SK에너지/, '주유', '기타'),
   v(/푸드스트리트/, '카페&외식', '푸드스트리트'),
   v(/자판기/, '카페&외식', '자판기'),
   v(/스타벅스|투썸|이디야|빽다방|컴포즈|메가.*커피|커피|카페/, '카페&외식', '카페'),
-  v(/식당|김밥|국밥|맥도날드|버거|롯데리아|치킨/, '카페&외식', '식당'),
+  v(/식당|김밥|국밥|맥도날드|버거|롯데리아|치킨|막국수|제면|소바|만두|순대|포차/, '카페&외식', '식당'),
+  v(/파리바게뜨|파리크라상|뚜레쥬르|베이커리|빵/, '카페&외식', '베이커리'),
+  v(/웰스토리/, '카페&외식', '구내식당'),
+  v(/롯데시네마|CGV|메가박스/i, '문화', '영화'),
   v(/교보문고/, '문화', '교보문고'),
   v(/우체국/, '문화', '우체국'),
   v(/약국/, '의료', '약국'),
-  v(/병원|의원|치과/, '의료', '병의원'),
+  v(/병원|의원|치과|내과|외과|소아과|이비인후과|피부과|안과/, '의료', '병의원'),
 ];
 
-export const normalizeMerchant = (s: string) => s.replace(/\s+/g, '');
+/** 전각 문자(ＳＳＧ．ＣＯＭ)·공백을 정리해 비교한다. */
+export const normalizeMerchant = (s: string) => s.normalize('NFKC').replace(/\s+/g, '');
 
 export type MerchantMatch = Category & { source: 'learned' | 'local' | 'default' | 'fallback' };
 
@@ -60,7 +67,8 @@ export function classifyMerchant(
     const hit = names?.find((n) => name.includes(normalizeMerchant(n)));
     if (hit) return { l1: '변동비', l2, l3: hit, source: 'local' };
   }
-  const rule = DEFAULT_RULES.find((r) => r.re.test(merchant) || r.re.test(name));
+  const half = merchant.normalize('NFKC');
+  const rule = DEFAULT_RULES.find((r) => r.re.test(half) || r.re.test(name));
   if (rule) return { l1: rule.l1, l2: rule.l2, l3: rule.l3, source: 'default' };
   return { l1: '변동비', l2: '기타', source: 'fallback' };
 }

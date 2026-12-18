@@ -45,6 +45,12 @@ export function monthlySeries(txs: BudgetTx[], keys: string[], salaryDay = 21): 
 export type Change = { l2: string; current: number; prev: number; avg: number; diffPrev: number; diffAvg: number; pctVsAvg: number };
 
 /** 마지막 달을 직전 달·이전 최대 12개월 평균과 비교. 평균과 차이가 큰 순. */
+/** 기록이 처음 생긴 달부터(앞쪽 0인 달 제외) — 문자 기록이 없던 달이 평균을 낮추지 않게. */
+export function sinceFirstData(vals: number[]): number[] {
+  const i = vals.findIndex((v) => v !== 0);
+  return i < 0 ? [] : vals.slice(i);
+}
+
 export function changeReport(series: MonthTotals[], l2s: string[]): Change[] {
   const cur = series[series.length - 1];
   if (!cur) return [];
@@ -54,7 +60,8 @@ export function changeReport(series: MonthTotals[], l2s: string[]): Change[] {
     .map((l2) => {
       const current = cur.byL2[l2] ?? 0;
       const prev = prevM?.byL2[l2] ?? 0;
-      const avg = before.length ? Math.round(before.reduce((s, m) => s + (m.byL2[l2] ?? 0), 0) / before.length) : 0;
+      const vals = sinceFirstData(before.map((m) => m.byL2[l2] ?? 0));
+      const avg = vals.length ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
       const diffAvg = current - avg;
       return { l2, current, prev, avg, diffPrev: current - prev, diffAvg, pctVsAvg: avg ? Math.trunc((diffAvg * 100) / avg) : 0 };
     })
@@ -78,7 +85,7 @@ export function yearlyTotals(series: MonthTotals[]): YearTotals[] {
 /** 상한 설정용: 항목별 월 합계(끝난 달들)의 평균·최소·최대·중앙값·제안값. 기록이 전혀 없으면 null. */
 export function capStats(series: MonthTotals[], l2s: string[]): Record<string, MonthlyStats | null> {
   return Object.fromEntries(l2s.map((l2) => {
-    const vals = series.map((m) => m.byL2[l2] ?? 0);
-    return [l2, vals.some((v) => v !== 0) ? monthlyStats(vals) : null];
+    const vals = sinceFirstData(series.map((m) => m.byL2[l2] ?? 0));
+    return [l2, vals.length ? monthlyStats(vals) : null];
   }));
 }

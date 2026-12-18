@@ -14,14 +14,17 @@ export function toSnapshot(s: Persisted, savedAt: number): Snapshot {
   return { v: SNAPSHOT_VERSION, savedAt, data: data as Persisted };
 }
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const isArr = (x: unknown): x is unknown[] => Array.isArray(x);
+export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+export const isArr = (x: unknown): x is unknown[] => Array.isArray(x);
 
-const isProfile = (p: unknown): boolean => isObj(p) && (p.mode === 'demo' || p.mode === 'real')
+export const isProfile = (p: unknown): boolean => isObj(p) && (p.mode === 'demo' || p.mode === 'real')
   && typeof p.retireMonth === 'string' && typeof p.resumeMonth === 'string'
   && Number.isInteger(p.savingsTarget) && Number.isInteger(p.actualMonthly) && Number.isInteger(p.openingDebt)
   && isObj(p.allocation) && isObj(p.minus) && Number.isInteger(p.minus.limit) && isArr(p.loans) && isArr(p.properties)
   && p.loans.every((l) => isObj(l) && typeof l.id === 'string' && Number.isInteger(l.balance));
+
+export const isTxList = (x: unknown): boolean => isArr(x)
+  && x.every((t) => isObj(t) && typeof t.id === 'string' && Number.isInteger(t.amount) && typeof t.occurredAt === 'number' && typeof t.status === 'string');
 
 /** 읽은 저장본을 검사한다. 모양이 틀리거나 모르는 버전이면 null(덮어쓰지 말 것). v1은 데모 프로필로 이전. */
 export function parseSnapshot(raw: unknown): Persisted | null {
@@ -32,6 +35,6 @@ export function parseSnapshot(raw: unknown): Persisted | null {
   if (!isArr(d.txs) || !isArr(d.caps) || !isArr(d.learned) || !isArr(d.capHistory) || !isArr(d.minusHistory) || !isArr(d.repayments)) return null;
   if (typeof d.minusBalance !== 'number' || !Number.isInteger(d.minusBalance)) return null;
   if (typeof d.onboarded !== 'boolean' || !isProfile(d.profile)) return null;
-  if (!d.txs.every((t) => isObj(t) && typeof t.id === 'string' && Number.isInteger(t.amount) && typeof t.occurredAt === 'number')) return null;
+  if (!isTxList(d.txs)) return null;
   return d as unknown as Persisted;
 }

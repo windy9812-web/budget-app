@@ -213,6 +213,18 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await q.getByRole('button', { name: '저장' }).click();
   await q.locator('nav.tab button', { hasText: '목표' }).click();
   await q.getByText('2034년 12월 은퇴').waitFor();
+  // 백업 파일 가져오기(가짜 값) → 분석 탭에 기록이 생긴다
+  await q.locator('nav.tab button', { hasText: '설정' }).click();
+  await q.getByLabel('백업 파일 선택').setInputFiles(require('node:path').join(__dirname, '../fixtures/backup-sample.json'));
+  await q.getByTestId('import-preview').getByText('거래 기록 12건').waitFor();
+  await q.getByLabel('항목별 상한 1개').waitFor();
+  await q.getByRole('button', { name: '가져오기' }).click();
+  await q.getByText('가져왔어요 · 거래 12건 · 상한 1개').waitFor();
+  await q.locator('nav.tab button', { hasText: '분석' }).click();
+  assert.equal(await q.getByTestId('analysis-empty').count(), 0, '가져온 뒤 분석 가능');
+  await q.locator('nav.tab button', { hasText: '설정' }).click();
+  await q.getByLabel('백업 파일 선택').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await q.getByText('이 앱의 백업 파일이 아니거나 손상됐어요').waitFor();
   assert.deepEqual(errors2, [], '첫 실행 흐름 콘솔 오류 없음');
   await c2.close();
   await b.close();

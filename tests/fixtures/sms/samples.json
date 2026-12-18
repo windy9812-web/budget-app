@@ -80,6 +80,104 @@
         "l2": "쇼핑",
         "l3": "올리브영"
       }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-09-08T12:12:00+09:00",
+      "text": "[Web발신]\n취소완료 우리(5678)\n홍*동님\n3,139원\n09월 08일 기준\n우아한형제들",
+      "expected": {
+        "kind": "card_cancel",
+        "amount": 3139,
+        "merchant": "우아한형제들",
+        "l2": "배달"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-09-20T06:41:00+09:00",
+      "text": "[Web발신]\n승인취소 우리(5678)\n홍*동님\n25,000원 일시불\n09/20 06:41\n한국철도공사",
+      "expected": {
+        "kind": "card_cancel",
+        "amount": 25000,
+        "datetime": "09/20 06:41",
+        "merchant": "한국철도공사",
+        "l2": "교통",
+        "l3": "기차"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-09-14T12:02:00+09:00",
+      "text": "[Web발신]\n우리(5678)매출접수\n홍*동님\n3,100원\n09월 11일 기준\n교통-지하철 2건",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 3100,
+        "merchant": "교통-지하철 2건",
+        "l2": "교통"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-16T09:05:00+09:00",
+      "text": "[Web발신]\n우리카드(1234)매출접수\n홍*동님\n20,000원\n(10월15일기준)\nOO학원/특강비",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 20000,
+        "merchant": "OO학원/특강비",
+        "l2": "needs_review"
+      }
+    },
+    {
+      "sender": "15889955",
+      "text": "[Web발신]\n우리카드\n홍*동님 09/25 결제금액 1,234,567원 (09/13기준) 잔여포인트0(09/13기준)",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "text": "[Web발신]\n우리카드홍*동님09/25일결제금액1,234,567원(09/12기준)잔여TOP1,000(09/14기준,실출금일09/28)",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "text": "[Web발신]\n홍*동님의 우리카드 결제일은 매월25일입니다. 실출금일은 09/28입니다.",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "text": "",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n12,000원 일시불\n10/01 12:00\nＳＳＧ．ＣＯＭ\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "amount": 12000,
+        "l2": "마트",
+        "l3": "SSG"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n9,000원 일시불\n10/01 12:00\n주식회사 우아한형제\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "배달"
+      }
     }
   ],
   "samsung-card": [
@@ -192,6 +290,74 @@
         "l1": "고정비",
         "l2": "관리비",
         "l3": "가스요금"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-01-01T10:04:00+09:00",
+      "text": "[Web발신]\n[우리은행] *111111 01/01 10:04 인터넷뱅킹 출금 500,000원 김OO",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "amount": 500000,
+        "datetime": "01/01 10:04",
+        "counterparty": "김OO",
+        "status": "needs_review"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-12-20T17:50:00+09:00",
+      "text": "[Web발신]\n[우리은행] 0000*01 12/20 17:50 인터넷뱅킹 출금 1,000,000원 홍길순",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "amount": 1000000,
+        "counterparty": "홍길순",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-12-01T09:00:00+09:00",
+      "text": "[Web발신]\n[우리은행] *000000 12/01 09:00 인터넷뱅킹 출금 100,000원 홍길동",
+      "expected": {
+        "kind": "bank_withdrawal",
+        "amount": 100000,
+        "l1": "아이생활비",
+        "l2": "용돈"
+      }
+    },
+    {
+      "sender": "15885000",
+      "text": "[Web발신]\n우리 *1234567계좌에서 SMS수수료가 01월12일 오전11:30경부터 출금예정",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15885000",
+      "text": "[Web발신]\n[우리은행] 홍*순님 해외IP차단 서비스 해지됨. 본인신청 아니면 즉시신고요망",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15885000",
+      "text": "",
+      "expected": {
+        "kind": "notice",
+        "status": "ignored"
+      }
+    },
+    {
+      "sender": "15885000",
+      "receivedAt": "2026-12-20T18:00:00+09:00",
+      "text": "[Web발신]\n우리 12/20 18:00\n*222222\n입금 1,000,000원\n홍길순\n잔액 1,000,000원",
+      "expected": {
+        "kind": "bank_deposit",
+        "amount": 1000000,
+        "status": "ignored"
       }
     }
   ]
