@@ -1,6 +1,6 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { changeReport, sinceFirstData, monthKeys, monthlySeries, yearlyTotals, RETENTION_MONTHS, type MonthTotals } from '../domain/analysis';
+import { changeReport, sinceFirstData, monthKeys, monthlySeries, yearlyTotalsTrimmed, RETENTION_MONTHS, type MonthTotals } from '../domain/analysis';
 import { manShort } from '../domain/money';
 import { budgetMonthOf } from '../domain/period';
 import { kstDate } from '../domain/time';
@@ -100,9 +100,9 @@ export function Analysis() {
   const varAvg = varPrev.length ? Math.round(varPrev.reduce((a, v) => a + v, 0) / varPrev.length) : 0;
   const anchorM = last13[last13.length - 1]!;
   const varPct = varAvg ? Math.trunc(((anchorM.변동비 - varAvg) * 100) / varAvg) : 0;
-  const years = yearlyTotals(all).reverse();
-  const oldest = txs.length ? kstDate(Math.min(...txs.map((t) => t.occurredAt))) : today;
-  const periodStart = budgetMonthOf(today).start;
+  const years = yearlyTotalsTrimmed(all).reverse();
+  const cur = budgetMonthOf(today);
+  const periodStart = cur.start;
   const hasPast = useMemo(() => txs.some((t) => t.status !== 'ignored' && kstDate(t.occurredAt) < periodStart), [txs, periodStart]);
 
   if (!hasPast) {
@@ -160,6 +160,9 @@ export function Analysis() {
               <tbody>{[...shown].reverse().map((m) => <tr key={m.key}><td>{monthLabel(m.key)} {m.key.slice(0, 4)}</td><td>{manShort(metric.get(m))}</td></tr>)}</tbody>
             </table>
           ) : <MonthBars series={shown} get={metric.get} label={metric.label} overIsBad={metric.id !== 'income'} />}
+          <p className="txhint" style={{ padding: '0 4px 4px' }}>
+            진행 중인 {monthLabel(current)}({Number(cur.start.slice(5, 7))}/{Number(cur.start.slice(8))}~{Number(cur.end.slice(5, 7))}/{Number(cur.end.slice(8))})은 끝난 다음 날부터 여기에 들어가요.
+          </p>
         </div>
       </section>
 
@@ -183,7 +186,6 @@ export function Analysis() {
           </tbody>
         </table>
       </Section>
-      <p className="foot" style={{ paddingBottom: 0 }}>기기에 최근 5년(60개 예산 월)만 보관해요 · 가장 오래된 기록 {oldest.slice(0, 7).replace('-', '년 ')}월</p>
     </>
   );
 }

@@ -9,6 +9,7 @@ import { useSummary } from './useSummary';
 import type { AppTx } from '../data/demo';
 import { ReclassifySheet, txName } from './ReclassifySheet';
 import { TAX_LABEL } from '../domain/classify/tax-rules';
+import { LivingRow } from './LivingRow';
 
 function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start: string; end: string } }) {
   const [open, setOpen] = useState(false);
@@ -98,12 +99,13 @@ export function Budget() {
       </header>
       <section className="verdict num" style={{ paddingBottom: 16 }}>
         <div className="q">변동비 남은 돈</div>
-        <div className="a" style={{ marginBottom: 12 }}>{manShort(v.remaining)}원 <small>· 하루 {koreanWon(v.daily)}</small></div>
+        <div className="a" style={{ marginBottom: 12 }}>{manShort(v.remaining)}{v.remaining >= 10_000 ? '원' : ''} <small>· 하루 {koreanWon(v.daily)}</small></div>
         <div className="vbar" role="meter" aria-valuenow={v.pct} aria-label="변동비 사용률">
           <i className={v.used >= v.cap ? 'over' : ''} style={{ width: `${Math.min(100, v.pct)}%` }} />
           <span className="tick" style={{ left: `${s.tickPct}%` }} />
         </div>
-        <div className="vrow"><span><b>{manShort(v.used)}</b> / {manShort(v.cap)}</span><span>세로선 = 오늘까지 기준</span></div>
+        <div className="vrow"><span><b>{manShort(v.used)}</b> / 상한 {manShort(v.cap)}</span><span>세로선 = 오늘까지 기준</span></div>
+        <LivingRow used={v.used} />
       </section>
       </div>
       <Section title="변동비" aside="위험한 순 · 누르면 상세">

@@ -4,6 +4,8 @@ import { won } from '../domain/money';
 import { budgetMonthOf } from '../domain/period';
 import { TAX_TYPES } from '../data/demo';
 import { TAX_LABEL } from '../domain/classify/tax-rules';
+import { matchLoanByBalance, parseLoanNotice } from '../domain/sms/loan-notice';
+import { loanBalanceOf } from '../domain/profile';
 import { useApp } from '../state/store';
 import { monthTodo } from '../state/todo';
 
@@ -41,6 +43,24 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
     Object.fromEntries(MANUAL_LOANS.map((l) => [l.id, String(l.monthlyInterest)])),
   );
 
+  // 알림톡 붙여넣기(대출 이자): 잔액으로 대출을 찾아 이자·납입일을 채운다
+  const profile = useApp((s) => s.profile);
+  const repayments = useApp((s) => s.repayments);
+  const [paste, setPaste] = useState<string | null>(null);
+  const [pasteMsg, setPasteMsg] = useState('');
+  const [loanDate, setLoanDate] = useState<Record<string, string>>({});
+  const readNotice = () => {
+    const n = parseLoanNotice(paste ?? '');
+    if (!n) { setPasteMsg('이자 금액을 찾지 못했어요. 알림톡 글 전체를 붙여넣어 주세요.'); return; }
+    const loan = matchLoanByBalance(MANUAL_LOANS, (l) => loanBalanceOf(profile, l.id, repayments), n.balance)
+      ?? (MANUAL_LOANS.length === 1 ? MANUAL_LOANS[0] : undefined);
+    if (!loan) { setPasteMsg(`이자 ${won(n.interest)}을 읽었지만 어느 대출인지 몰라요(잔액 ${n.balance ? won(n.balance) : '없음'}). 아래 칸에 직접 넣어 주세요.`); return; }
+    setInterest((x) => ({ ...x, [loan.id]: String(n.interest) }));
+    if (n.dueDate) setLoanDate((x) => ({ ...x, [loan.id]: n.dueDate! }));
+    setPasteMsg(`${loan.name} 이자 ${won(n.interest)}${n.dueDate ? ` · ${Number(n.dueDate.slice(5, 7))}/${Number(n.dueDate.slice(8))} 납입` : ''}으로 채웠어요. 확인 후 저장하세요.`);
+    setPaste(null);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     addEventListener('keydown', onKey);
@@ -54,7 +74,7 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
     } else if (type === 'bonus') {
       addEntry({ type: 'bonus', amount: toNum(amount), date, memo: who });
     } else if (type === 'interest') {
-      for (const l of MANUAL_LOANS) if (toNum(interest[l.id] ?? '')) addEntry({ type: 'interest', loanId: l.id, amount: toNum(interest[l.id]!), date });
+      for (const l of MANUAL_LOANS) if (toNum(interest[l.id] ?? '')) addEntry({ type: 'interest', loanId: l.id, amount: toNum(interest[l.id]!), date: loanDate[l.id] ?? date });
     } else {
       addEntry({ type: 'tax', l2: taxType, amount: toNum(amount), date, memo: memo || undefined });
     }
@@ -91,8 +111,22 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
             <Money label="금액" value={amount} onChange={setAmount} />
           </>
         )}
+        {type === 'interest' && (
+          <div className="paste">
+            {paste === null
+              ? <button className="btn sub" onClick={() => { setPaste(''); setPasteMsg(''); }}>은행 알림톡 붙여넣기</button>
+              : (
+                <>
+                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} aria-label="알림톡 글"
+                    placeholder="카카오톡의 '대출 이자(원리금) 납부 안내'를 길게 눌러 복사한 뒤 여기에 붙여넣으세요" />
+                  <div className="row2"><button className="btn sub" onClick={() => setPaste(null)}>닫기</button><button className="btn" disabled={!paste.trim()} onClick={readNotice}>읽기</button></div>
+                </>
+              )}
+            {pasteMsg && <p className="pmsg" role="status">{pasteMsg}</p>}
+          </div>
+        )}
         {type === 'interest' && MANUAL_LOANS.map((l) => (
-          <Money key={l.id} label={l.name} sub={`${l.owner}${todo.interest.done.includes(l.id) ? ' · 이번 달 입력됨(다시 입력하면 바뀜)' : ` · 지난달 ${won(l.monthlyInterest)}`}`}
+          <Money key={l.id} label={l.name} sub={`${l.owner}${loanDate[l.id] ? ` · ${Number(loanDate[l.id]!.slice(5, 7))}/${Number(loanDate[l.id]!.slice(8))} 납입` : ''}${todo.interest.done.includes(l.id) ? ' · 이번 달 입력됨(다시 입력하면 바뀜)' : ` · 지난달 ${won(l.monthlyInterest)}`}`}
             value={interest[l.id] ?? ''} onChange={(v) => setInterest({ ...interest, [l.id]: v })} />
         ))}
         {type === 'tax' && (

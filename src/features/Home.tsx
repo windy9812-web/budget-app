@@ -1,4 +1,5 @@
 import { Banknote, ChevronRight, CircleCheck, Gift, Landmark, Percent, type LucideIcon } from 'lucide-react';
+import { LivingRow } from './LivingRow';
 import { TAX_LABEL } from '../domain/classify/tax-rules';
 import { useMemo, useState } from 'react';
 import { budgetMonthOf } from '../domain/period';
@@ -55,7 +56,8 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           <i className={over ? 'over' : ''} style={{ width: `${Math.min(100, v.pct)}%` }} />
           <span className="tick" style={{ left: `${s.tickPct}%` }} />
         </div>
-        <div className="vrow"><span><b>{manShort(v.used)}</b> 사용 · 상한 {manShort(v.cap)}</span><span>남은 <b>{manShort(v.remaining)}</b></span></div>
+        <div className="vrow"><span><b>{manShort(v.used)}</b> 사용 · 상한 {manShort(v.cap)}</span><span>상한 기준 남은 <b>{manShort(v.remaining)}</b></span></div>
+        <LivingRow used={v.used} />
         {s.alarms.length > 0 && (
           <div className="evid">
             {s.alarms.slice(0, 3).map((r) => (

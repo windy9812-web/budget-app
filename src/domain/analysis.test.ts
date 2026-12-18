@@ -1,4 +1,4 @@
-import { changeReport, sinceFirstData, monthKeys, monthlySeries, pruneHistory, yearlyTotals } from './analysis';
+import { yearlyTotalsTrimmed, changeReport, sinceFirstData, monthKeys, monthlySeries, pruneHistory, yearlyTotals } from './analysis';
 import type { BudgetTx } from './summary';
 import { kstEpoch } from './time';
 
@@ -87,5 +87,16 @@ describe('capStats도 기록 시작 전 달은 뺀다', () => {
     const st = capStats([m('a', 0), m('b', 0), m('c', 400_000), m('d', 600_000)], ['마트']).마트!;
     expect(st.avg).toBe(500_000);
     expect(st.min).toBe(400_000);
+  });
+});
+
+describe('연도별 합계: 기록이 거의 없는 앞쪽 해는 빼기', () => {
+  const m = (key: string, 변동비: number, income = 0) => ({ key, 변동비, 고정비: 0, 아이생활비: 0, 세금: 0, income, byL2: {} as Record<string, number> });
+  it('변동비 기록이 3개월 미만인 앞쪽 해(수입만 있는 해 포함)는 빠진다', () => {
+    const s = [m('2023-05', 0), m('2024-03', 0, 100), m('2024-12', 50, 100), m('2025-01', 10), m('2025-02', 10), m('2025-03', 10), m('2026-01', 5)];
+    expect(yearlyTotalsTrimmed(s).map((y) => y.year)).toEqual([2025, 2026]);
+  });
+  it('3개월 넘는 해가 없으면 기록 있는 해만', () => {
+    expect(yearlyTotalsTrimmed([m('2023-01', 0), m('2024-01', 5)]).map((y) => y.year)).toEqual([2024]);
   });
 });

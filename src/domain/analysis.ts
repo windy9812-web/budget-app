@@ -82,6 +82,18 @@ export function yearlyTotals(series: MonthTotals[]): YearTotals[] {
   return [...out.values()];
 }
 
+/**
+ * 연도별 합계에서 앞쪽의 '기록이 거의 없는 해'를 뺀다: 변동비 기록이 있는 달이 3개월 미만인 해는
+ * 비교에 쓰기 어려워서(사용자 결정). 그런 해가 전부면 기록 있는 해를 모두 보여준다.
+ */
+export function yearlyTotalsTrimmed(series: MonthTotals[], minMonths = 3): YearTotals[] {
+  const years = yearlyTotals(series);
+  const spendMonths = (y: number) => series.filter((m) => Number(m.key.slice(0, 4)) === y && m.변동비 > 0).length;
+  const first = years.findIndex((y) => spendMonths(y.year) >= minMonths);
+  if (first >= 0) return years.slice(first);
+  return years.filter((y) => y.변동비 || y.고정비 || y.아이생활비 || y.세금 || y.income);
+}
+
 /** 상한 설정용: 항목별 월 합계(끝난 달들)의 평균·최소·최대·중앙값·제안값. 기록이 전혀 없으면 null. */
 export function capStats(series: MonthTotals[], l2s: string[]): Record<string, MonthlyStats | null> {
   return Object.fromEntries(l2s.map((l2) => {
