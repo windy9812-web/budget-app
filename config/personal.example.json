@@ -27,7 +27,8 @@
     "limit": 10000000,
     "currentBalance": 1000000,
     "goal": 5000000,
-    "goalDate": "2026-03-31"
+    "goalDate": "2026-03-31",
+    "note": "잔액 최저 -limit. 목표 달성 시 쓸 수 있는 돈 = goal + limit"
   },
   "loans": [
     {
@@ -83,5 +84,14 @@
     "amount": 500000,
     "startMonth": "2026-03",
     "note": "용돈(allocation)과 별도"
+  },
+  "repaymentPausedUntil": "2026-03-31",
+  "goals": {
+    "debtFree": true,
+    "savingsTarget": 100000000
+  },
+  "hybridCard": {
+    "issuer": "우리카드",
+    "sender": "15889955"
   }
 }
