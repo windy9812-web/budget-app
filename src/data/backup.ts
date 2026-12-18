@@ -6,7 +6,7 @@ import type { BudgetCap } from '../domain/summary';
 import type { Profile } from '../domain/profile';
 import { kstDate } from '../domain/time';
 import type { AppTx } from './demo';
-import { isArr, isObj, isProfile, isTxList } from './snapshot';
+import { isArr, isObj, isProfile, isTxList, renameL2 } from './snapshot';
 
 export const BACKUP_APP = 'retire-ledger';
 
@@ -20,8 +20,8 @@ export function parseBackup(raw: unknown): Backup | null {
   if (!isObj(raw) || raw.app !== BACKUP_APP || !isObj(raw.data)) return null;
   const d = raw.data;
   const out: Backup = { savedAt: typeof raw.savedAt === 'number' ? raw.savedAt : 0 };
-  if (d.txs !== undefined) { if (!isTxList(d.txs)) return null; out.txs = d.txs as AppTx[]; }
-  if (d.caps !== undefined) { if (!isCaps(d.caps)) return null; out.caps = d.caps as BudgetCap[]; }
+  if (d.txs !== undefined) { if (!isTxList(d.txs)) return null; out.txs = renameL2(d.txs as AppTx[]); }
+  if (d.caps !== undefined) { if (!isCaps(d.caps)) return null; out.caps = renameL2(d.caps as BudgetCap[]); }
   if (d.profile !== undefined) { if (!isProfile(d.profile)) return null; out.profile = d.profile as Profile; }
   if (d.minusBalance !== undefined) { if (!Number.isInteger(d.minusBalance)) return null; out.minusBalance = d.minusBalance as number; }
   if (!out.txs && !out.caps && !out.profile) return null;

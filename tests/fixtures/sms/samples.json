@@ -36,7 +36,7 @@
         "datetime": "12/18 06:34",
         "merchant": "OO주유소",
         "l1": "변동비",
-        "l2": "주유"
+        "l2": "차량"
       }
     },
     {
@@ -272,6 +272,39 @@
       "expected": {
         "kind": "card_approval",
         "l2": "의료",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\nOO오토워시\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "차량",
+        "l3": "세차",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n(주)OO오토모빌서비스센터\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "차량",
+        "l3": "정비",
+        "status": "confirmed"
+      }
+    },
+    {
+      "sender": "15889955",
+      "receivedAt": "2026-10-01T12:00:00+09:00",
+      "text": "[Web발신]\n우리(5678)승인\n홍*동님\n10,000원 일시불\n10/01 12:00\n한국도로공사\n누적1,000,000원",
+      "expected": {
+        "kind": "card_approval",
+        "l2": "차량",
+        "l3": "주차·통행료",
         "status": "confirmed"
       }
     }

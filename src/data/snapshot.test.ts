@@ -41,3 +41,18 @@ describe('저장본 v1 → v2 이전', () => {
     expect(parseSnapshot({ ...v2, data: { ...v2.data, profile: { mode: 'real' } } })).toBeNull();
   });
 });
+
+describe('중분류 이름 변경(주유 → 차량)', () => {
+  it('예전 저장본의 거래·상한·학습 규칙·상한 이력이 새 이름으로 읽힌다', () => {
+    const s = createAppStore('2026-12-18').getState();
+    const snap = JSON.parse(JSON.stringify(toSnapshot(s, 1)).replaceAll('"차량"', '"주유"'));
+    snap.data.learned = [{ match: 'OO주유소', l1: '변동비', l2: '주유' }];
+    snap.data.capHistory = [{ date: '2026-12-01', month: '2026-11', l2: '주유', from: 1, to: 2 }];
+    const back = parseSnapshot(snap)!;
+    const all = JSON.stringify([back.txs, back.caps, back.learned, back.capHistory]);
+    expect(all).not.toContain('"주유"');
+    expect(back.caps.some((c) => c.l2 === '차량')).toBe(true);
+    expect(back.learned[0]!.l2).toBe('차량');
+    expect(back.capHistory[0]!.l2).toBe('차량');
+  });
+});

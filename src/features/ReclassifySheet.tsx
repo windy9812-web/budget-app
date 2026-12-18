@@ -10,7 +10,7 @@ import { useApp } from '../state/store';
 import { shortDate } from '../ui/kit';
 
 const GROUPS: { title: string; items: Category[] }[] = [
-  { title: '변동비', items: ['마트', '카페&외식', '배달', '쇼핑', '편의점', '주유', '교통', '의료', '문화', '기타'].map((l2) => ({ l1: '변동비', l2 })) },
+  { title: '변동비', items: ['마트', '카페&외식', '배달', '쇼핑', '편의점', '차량', '교통', '의료', '문화', '기타'].map((l2) => ({ l1: '변동비', l2 })) },
   { title: '고정비', items: [{ l1: '고정비', l2: '공과금' }, { l1: '고정비', l2: '관리비' }] },
   { title: '아이생활비', items: [{ l1: '아이생활비', l2: '용돈' }, { l1: '아이생활비', l2: '생활비 지원' }] },
 ];

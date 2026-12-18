@@ -8,7 +8,7 @@ import { useApp } from '../state/store';
 import { Section, monthLabel } from '../ui/kit';
 
 const RANGES = [{ label: '1년', n: 12 }, { label: '3년', n: 36 }, { label: '5년', n: RETENTION_MONTHS - 1 }];
-const VARIABLE_L2 = ['마트', '카페&외식', '배달', '쇼핑', '편의점', '주유', '교통', '의료', '문화'];
+const VARIABLE_L2 = ['마트', '카페&외식', '배달', '쇼핑', '편의점', '차량', '교통', '의료', '문화'];
 type Metric = { id: string; label: string; get: (m: MonthTotals) => number };
 const METRICS: Metric[] = [
   { id: 'var', label: '변동비 전체', get: (m) => m.변동비 },
