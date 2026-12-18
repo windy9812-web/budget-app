@@ -39,3 +39,21 @@ describe('assetsView — 마통 잔액이 음수면', () => {
     expect(v.minus).toMatchObject({ phase: 'repaying', toGoal: 8_000_000, pct: 0, usable: 7_000_000 });
   });
 });
+
+describe('마이너스통장: 마이너스면 대출, 플러스면 저축', () => {
+  it('마이너스 → 대출 목록에 마통 한 줄(빌린 금액), 저축 0', () => {
+    const v = assetsView({ ...a, minus: { ...a.minus, balance: -3_000_000 } }, '2026-12-18');
+    expect(v.debtItems.map((d) => [d.id, d.balance])).toEqual([['y', 8_000_000], ['x', 47_500_000], ['minus', 3_000_000]]);
+    expect(v.savings).toBe(0);
+    expect(v.debt.total).toBe(v.debtItems.reduce((s, d) => s + d.balance, 0));
+  });
+  it('플러스 → 대출 목록에 없음, 저축 = 잔액', () => {
+    const v = assetsView(a, '2026-12-18');
+    expect(v.debtItems.some((d) => d.id === 'minus')).toBe(false);
+    expect(v.savings).toBe(2_600_000);
+  });
+  it('마통 금리를 알면 금리 순서에 맞춰 들어간다', () => {
+    const v = assetsView({ ...a, minus: { ...a.minus, balance: -3_000_000, rateBp: 700 } }, '2026-12-18');
+    expect(v.debtItems.map((d) => d.id)).toEqual(['y', 'minus', 'x']);
+  });
+});

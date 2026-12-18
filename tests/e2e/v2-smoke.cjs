@@ -104,6 +104,16 @@ const BASE = process.env.BASE_URL || 'http://localhost:4173/?today=2026-12-18';
   await p.locator('nav.tab button', { hasText: '홈' }).click();
   await p.locator('.gauge', { hasText: '마이너스통장' }).getByText('+310만').waitFor();
   await p.locator('nav.tab button', { hasText: '목표' }).click();
+  // 플러스 → 대출 목록에 없음, 저축으로 표시
+  if (await p.getByTestId('debt-minus').count()) throw new Error('플러스 마통이 대출 목록에 있음');
+  await p.getByText('현재 저축 310만').waitFor();
+  // 마이너스 → 대출 목록에 한 줄, 저축 0
+  await p.getByRole('button', { name: '현재 잔액 입력' }).click();
+  await p.getByRole('button', { name: '− 빌려 쓰는 중' }).click();
+  await p.getByLabel('마이너스통장 현재 잔액').fill('2000000');
+  await p.locator('.panel').getByRole('button', { name: '저장' }).first().click();
+  await p.getByTestId('debt-minus').getByText('200만').waitFor();
+  await p.getByText('현재 저축 0원').waitFor();
 
   await p.getByRole('button', { name: '상환 입력' }).click();
   await p.getByLabel('상환 금액').fill('1000000');

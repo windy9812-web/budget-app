@@ -79,7 +79,7 @@ export function PlanSections() {
   const [table, setTable] = useState(false);
   const rows = useMemo(() => Array.from({ length: Math.ceil(months / 12) }, (_, i) => Math.min(months, (i + 1) * 12)), [months]);
   const balance = useApp((s) => s.minusBalance);
-  const savingsPct = Math.floor((Math.max(0, balance) * 100) / demoAssets.savingsTarget);
+  const savingsPct = Math.floor((a.savings * 100) / demoAssets.savingsTarget);
 
   return (
     <>
@@ -101,12 +101,12 @@ export function PlanSections() {
         <div className="gauge">
           <div className="g1"><span className="n">부채 0</span><span className="v">{a.debt.pct}<small>% 상환</small></span></div>
           <Bar pct={a.debt.pct} status="ok" label="부채 상환률" />
-          <div className="g2"><span>남은 부채 {manShort(a.debt.total)}</span><span>마통 음수 포함</span></div>
+          <div className="g2"><span>남은 부채 {manShort(a.debt.total)}</span><span>{balance < 0 ? `마통 ${manShort(-balance)} 포함` : '마통은 플러스 → 저축'}</span></div>
         </div>
         <div className="gauge">
           <div className="g1"><span className="n">저축 {eok(demoAssets.savingsTarget)}</span><span className="v">{savingsPct}<small>%</small></span></div>
           <Bar pct={savingsPct} status="info" label="저축 목표 진행률" />
-          <div className="g2"><span>현재 {signedMan(balance)}</span><span>마이너스통장 잔액 기준</span></div>
+          <div className="g2"><span>현재 저축 {manShort(a.savings)}</span><span>{balance < 0 ? '마통이 마이너스라 0 (대출로 계산)' : '마통 플러스 잔액'}</span></div>
         </div>
       </Section>
     </>

@@ -52,7 +52,7 @@ export function Goals() {
       <Section title="마이너스통장" aside={minusHistory[0] ? `${minusHistory[0].date.slice(5).replace('-', '/')} 입력` : `${m.goalDate.slice(5).replace('-', '/')}까지 목표`}>
         <div className="gauge">
           <div className="g1"><span className="n">{balance >= 0 ? '모으는 중' : '빌려 쓰는 중'}</span>
-            <StatusText status={balance >= 0 ? 'info' : 'warn'} text={balance >= 0 ? `${a.minus.pct}%` : '부채에 포함'} />
+            <StatusText status={balance >= 0 ? 'info' : 'warn'} text={balance >= 0 ? `${a.minus.pct}% · 저축` : '대출에 포함'} />
             <span className="v">{signedMan(balance)}<small>/ {manShort(m.goal)}</small></span></div>
           <Bar pct={a.minus.pct} status="info" label="마이너스통장 목표 진행률" />
           <div className="g2"><span>남은 {manShort(a.minus.toGoal)} · 하루 {manShort(a.minus.dailyNeeded)}</span><span>쓸 수 있는 돈 {manShort(a.minus.usable)}</span></div>
@@ -85,11 +85,22 @@ export function Goals() {
       <PlanSections />
 
       <Section title="대출" aside="금리 높은 순">
-        {a.priority.map((p, i) => {
+        {a.debtItems.map((p, i) => {
+          const tag = i === 0 && <span className="tag">우선 상환</span>;
+          if (p.kind === 'minus') {
+            return (
+              <div className="loan num" key={p.id} data-testid="debt-minus">
+                <span className="n">마이너스통장{tag}</span>
+                <span className="v">{manShort(p.balance)}</span>
+                <span className="s">빌려 쓰는 중 · 잔액이 플러스가 되면 저축으로 바뀜</span>
+                <span className="s r">{p.rateBp < 0 ? '금리 미입력' : pctText(p.rateBp)}</span>
+              </div>
+            );
+          }
           const l = loanName(p.id);
           return (
             <div className="loan num" key={p.id}>
-              <span className="n">{l.name}{i === 0 && <span className="tag">우선 상환</span>}</span>
+              <span className="n">{l.name}{tag}</span>
               <span className="v">{manShort(p.balance)}</span>
               <span className="s">{l.owner} · 이자 {l.interestSource === 'sms' ? '문자 자동' : '직접 입력'} · 월 {manShort(l.monthlyInterest)}</span>
               <span className="s r">{p.estimated ? '추정 ' : ''}{pctText(p.rateBp)}</span>
