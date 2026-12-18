@@ -97,3 +97,46 @@ describe('상환 입력', () => {
     expect(() => s.getState().addRepayment({ loanId: 'me-bank', amount: 0, date: '2026-12-18' })).toThrow();
   });
 });
+
+describe('내 정보로 시작', () => {
+  const real = {
+    mode: 'real' as const, retireMonth: '2034-06', resumeMonth: '2027-01', savingsTarget: 50_000_000, actualMonthly: 1_000_000,
+    allocation: { utility: 800_000, living: 1_500_000, child: 0 },
+    minus: { limit: 5_000_000, goal: 3_000_000, goalDate: '2027-06-30' },
+    loans: [{ id: 'l1', name: '테스트대출', owner: '본인' as const, balance: 10_000_000, monthlyInterest: 40_000, interestSource: 'manual' as const }],
+    properties: [], openingDebt: 0,
+  };
+  it('데모 거래·학습·이력을 비우고 프로필을 적용한다', () => {
+    const s = createAppStore('2026-12-18');
+    expect(s.getState().onboarded).toBe(false);
+    s.getState().startReal(real, -1_000_000);
+    const st = s.getState();
+    expect(st.onboarded).toBe(true);
+    expect(st.profile.mode).toBe('real');
+    expect(st.txs).toEqual([]);
+    expect(st.learned).toEqual([]);
+    expect(st.repayments).toEqual([]);
+    expect(st.minusBalance).toBe(-1_000_000);
+    expect(st.profile.openingDebt).toBe(11_000_000);
+  });
+  it('마통 한도·상환 잔액은 프로필 기준', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().startReal(real, 0);
+    expect(() => s.getState().setMinusBalance(-6_000_000, '2026-12-18')).toThrow(/한도/);
+    expect(() => s.getState().addRepayment({ loanId: 'l1', amount: 10_000_001, date: '2026-12-18' })).toThrow(/잔액/);
+  });
+  it('내 정보 수정은 기록을 지키고 기준 부채를 다시 계산한다', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().startReal(real, 0);
+    s.getState().addEntry({ type: 'bonus', amount: 1_000_000, date: '2026-12-01' });
+    s.getState().updateProfile({ ...s.getState().profile, loans: [...real.loans, { ...real.loans[0]!, id: 'l2', balance: 2_000_000 }] });
+    expect(s.getState().txs.length).toBe(1);
+    expect(s.getState().profile.openingDebt).toBe(12_000_000);
+  });
+  it('데모 둘러보기', () => {
+    const s = createAppStore('2026-12-18');
+    s.getState().startDemo();
+    expect(s.getState().onboarded).toBe(true);
+    expect(s.getState().profile.mode).toBe('demo');
+  });
+});

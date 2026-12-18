@@ -1,15 +1,12 @@
 import { useMemo } from 'react';
 import { assetsView } from '../domain/assets-view';
-import { demoAssets } from '../data/demo';
-import { loanBalance, useApp } from '../state/store';
+import { assetsInputOf } from '../domain/profile';
+import { useApp } from '../state/store';
 
 export function useAssets() {
   const today = useApp((s) => s.today);
   const balance = useApp((s) => s.minusBalance);
   const repayments = useApp((s) => s.repayments);
-  return useMemo(() => assetsView({
-    ...demoAssets,
-    minus: { ...demoAssets.minus, balance },
-    loans: demoAssets.loans.map((l) => ({ ...l, balance: loanBalance(l.id, repayments) })),
-  }, today), [today, balance, repayments]);
+  const profile = useApp((s) => s.profile);
+  return useMemo(() => assetsView(assetsInputOf(profile, balance, repayments), today), [today, balance, repayments, profile]);
 }

@@ -100,6 +100,26 @@ export function Analysis() {
   const varPct = varAvg ? Math.trunc(((anchorM.변동비 - varAvg) * 100) / varAvg) : 0;
   const years = yearlyTotals(all).reverse();
   const oldest = txs.length ? kstDate(Math.min(...txs.map((t) => t.occurredAt))) : today;
+  const periodStart = budgetMonthOf(today).start;
+  const hasPast = useMemo(() => txs.some((t) => t.status !== 'ignored' && kstDate(t.occurredAt) < periodStart), [txs, periodStart]);
+
+  if (!hasPast) {
+    return (
+      <>
+        <div className="stickytop">
+          <header className="top"><h1 className="title">분석</h1><span className="date num">끝난 달 기준</span></header>
+          <section className="verdict num">
+            <div className="q">이전 12개월 평균과 비교</div>
+            <div className="a">아직 분석할<br />기록이 없어요</div>
+          </section>
+        </div>
+        <div className="sec"><div className="panel empty" data-testid="analysis-empty">
+          예산 월(21일~다음 달 20일)이 한 번 끝나면 그 달을 평균과 비교해요.<br />
+          기록은 최근 {RETENTION_MONTHS / 12}년까지 이 기기에 쌓여요.
+        </div></div>
+      </>
+    );
+  }
 
   return (
     <>

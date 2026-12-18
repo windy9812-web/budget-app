@@ -7,6 +7,7 @@ import { Inbox } from '../features/Inbox';
 import { Goals } from '../features/Goals';
 import { Analysis } from '../features/Analysis';
 import { Settings } from '../features/Settings';
+import { Setup, Welcome } from '../features/Setup';
 
 export type Tab = 'home' | 'budget' | 'inbox' | 'analysis' | 'goals' | 'settings';
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
@@ -18,20 +19,28 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'settings', label: '설정', icon: SettingsIcon },
 ];
 
-const fromHash = (): Tab => {
+const fromHash = (): Tab | 'setup' => {
   const h = location.hash.replace('#', '').replace(/^caps$/, 'settings').replace(/^plan$/, 'goals');
+  if (h === 'setup') return 'setup';
   return (TABS.some((t) => t.id === h) ? h : 'home') as Tab;
 };
 
 export function App() {
-  const [tab, setTab] = useState<Tab>(fromHash);
+  const [tab, setTab] = useState<Tab | 'setup'>(fromHash);
+  const onboarded = useApp((s) => s.onboarded);
+  const mode = useApp((s) => s.profile.mode);
   const reviewCount = useApp((s) => s.txs.filter((t) => t.status === 'needs_review').length);
   useEffect(() => {
     const on = () => setTab(fromHash());
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  const go = (t: Tab) => { location.hash = t; window.scrollTo(0, 0); };
+  const go = (t: Tab | 'setup') => { location.hash = t; window.scrollTo(0, 0); };
+
+  if (tab === 'setup') {
+    return <div className="app"><main><Setup key={mode} edit={mode === 'real'} onDone={() => setTab(fromHash())} /></main></div>;
+  }
+  if (!onboarded) return <div className="app"><main><Welcome onStart={() => go('setup')} /></main></div>;
 
   return (
     <div className="app">
@@ -42,7 +51,7 @@ export function App() {
         {tab === 'analysis' && <Analysis />}
         {tab === 'goals' && <Goals />}
         {tab === 'settings' && <Settings />}
-        <p className="foot">데모 · 가짜 데이터 · 기기 밖으로 데이터를 보내지 않습니다<br />빌드 {__BUILD__}</p>
+        <p className="foot">{mode === 'demo' ? '데모 · 가짜 데이터 · ' : ''}기기 밖으로 데이터를 보내지 않습니다<br />빌드 {__BUILD__}</p>
       </main>
       <nav className="tab" aria-label="화면">
         <div className="wrap">

@@ -6,7 +6,8 @@ import { pruneHistory } from '../domain/analysis';
 import { budgetMonthOf } from '../domain/period';
 import type { Category } from '../domain/sms/types';
 import { kstDate, kstEpoch } from '../domain/time';
-import { buildDemoHistory, buildDemoTxs, demoAssets, demoCaps, type AppTx } from '../data/demo';
+import { buildDemoHistory, buildDemoTxs, defaultCaps, demoAssets, demoCaps, demoProfile, type AppTx } from '../data/demo';
+import { loanBalanceOf, openingDebtOf, type Profile } from '../domain/profile';
 import type { BudgetCap } from '../domain/summary';
 
 /** 직접 입력: 급여(나/배우자)·상여금·대출 이자·세금. date는 'YYYY-MM-DD'. */
@@ -36,16 +37,18 @@ export type AppState = {
   /** 대출 상환(사용자 입력). 대출 잔액 = 기준 잔액 − Σ상환. */
   repayments: Repayment[];
   addRepayment: (r: Repayment) => void;
+  /** 내 정보(첫 실행 설정). 데모면 mode 'demo'. */
+  profile: Profile;
+  /** 시작 화면(내 정보로 시작 / 데모 둘러보기)을 지났는지. */
+  onboarded: boolean;
+  /** 내 정보로 시작: 데모 기록을 모두 비우고 입력한 값으로 시작한다. */
+  startReal: (profile: Profile, minusBalance: number) => void;
+  startDemo: () => void;
+  /** 내 정보 수정: 기록은 그대로 두고 기준 부채(대출 부분)만 다시 계산한다. */
+  updateProfile: (profile: Profile) => void;
 };
 
 export type Repayment = { loanId: string; amount: number; date: string };
-
-/** 상환을 반영한 대출 잔액. */
-export function loanBalance(loanId: string, repayments: Repayment[]): number {
-  const l = demoAssets.loans.find((x) => x.id === loanId);
-  if (!l) return 0;
-  return l.balance - repayments.filter((r) => r.loanId === loanId).reduce((s, r) => s + r.amount, 0);
-}
 
 export type CapChange = { date: string; month: string; l2: string; from: number; to: number };
 
@@ -66,7 +69,7 @@ function entryToTx(e: Entry): AppTx {
 
 /** 데모 상태. 실제 앱에서는 기기 DB 어댑터(src/data/adapter)로 교체한다. 5년보다 오래된 기록은 정리한다. */
 export function createAppStore(today: string) {
-  return createStore<AppState>()((set) => ({
+  const store = createStore<AppState>()((set) => ({
     today,
     txs: pruneHistory([...buildDemoTxs(today), ...buildDemoHistory(today)], today),
     caps: demoCaps,
@@ -75,14 +78,27 @@ export function createAppStore(today: string) {
     minusBalance: demoAssets.minus.balance,
     minusHistory: [],
     repayments: [],
+    profile: demoProfile,
+    onboarded: false,
+    startReal: (profile, minusBalance) => set(() => ({
+      profile: { ...profile, mode: 'real', openingDebt: openingDebtOf(profile.loans, minusBalance) },
+      onboarded: true, txs: [], caps: defaultCaps.map((c) => ({ ...c })), learned: [], capHistory: [],
+      minusBalance, minusHistory: [], repayments: [],
+    })),
+    startDemo: () => set({ onboarded: true }),
+    updateProfile: (profile) => set((s) => {
+      const minusPart = s.profile.openingDebt - s.profile.loans.reduce((x, l) => x + l.balance, 0);
+      return { profile: { ...profile, openingDebt: profile.loans.reduce((x, l) => x + l.balance, 0) + Math.max(0, minusPart) } };
+    }),
     addRepayment: (r) => set((s) => {
       if (!Number.isInteger(r.amount) || r.amount <= 0) throw new Error('상환 금액은 1원 이상 정수');
-      if (r.amount > loanBalance(r.loanId, s.repayments)) throw new Error('남은 잔액보다 많이 갚을 수 없어요');
+      if (r.amount > loanBalanceOf(s.profile, r.loanId, s.repayments)) throw new Error('남은 잔액보다 많이 갚을 수 없어요');
       return { repayments: [r, ...s.repayments] };
     }),
     setMinusBalance: (balance, date) => {
       if (!Number.isInteger(balance)) throw new Error('잔액은 원 단위 정수');
-      if (balance < -demoAssets.minus.limit) throw new Error(`한도(-${demoAssets.minus.limit.toLocaleString('ko-KR')}원)보다 낮을 수 없어요`);
+      const limit = store.getState().profile.minus.limit;
+      if (balance < -limit) throw new Error(`한도(-${limit.toLocaleString('ko-KR')}원)보다 낮을 수 없어요`);
       set((s) => ({ minusBalance: balance, minusHistory: [{ date, from: s.minusBalance, to: balance }, ...s.minusHistory] }));
     },
     removeLearned: (match) => set((s) => ({ learned: s.learned.filter((r) => r.match !== match) })),
@@ -121,6 +137,7 @@ export function createAppStore(today: string) {
       return { txs: [entryToTx(e), ...txs].sort((a, b) => b.occurredAt - a.occurredAt) };
     }),
   }));
+  return store;
 }
 
 const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : undefined;

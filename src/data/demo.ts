@@ -216,3 +216,21 @@ export function buildDemoHistory(today: string): AppTx[] {
   }
   return out;
 }
+
+/** 데모 프로필(가짜 값) — '데모 둘러보기'와 저장본 v1 이전에 쓴다. */
+export const demoProfile: import('../domain/profile').Profile = {
+  mode: 'demo',
+  retireMonth: demoAssets.retireMonth,
+  resumeMonth: demoAssets.resumeMonth,
+  savingsTarget: demoAssets.savingsTarget,
+  actualMonthly: demoAssets.actualMonthly,
+  allocation: { utility: 1_000_000, living: 2_000_000, child: 100_000 },
+  childSupport: { amount: 500_000, startMonth: '2027-03' },
+  minus: { limit: demoAssets.minus.limit, goal: demoAssets.minus.goal, goalDate: demoAssets.minus.goalDate },
+  loans: demoAssets.loans.map((l) => ({ id: l.id, name: l.name, owner: l.owner as '본인' | '배우자', balance: l.balance, monthlyInterest: l.monthlyInterest, interestSource: l.interestSource })),
+  properties: demoAssets.properties,
+  openingDebt: demoAssets.openingDebt,
+};
+
+/** 실제 모드 시작 시 상한 틀(변동비·아이생활비는 설정 탭에서 조정, 고정비·세금은 현황만). */
+export const defaultCaps: BudgetCap[] = demoCaps.map((c) => ({ ...c }));

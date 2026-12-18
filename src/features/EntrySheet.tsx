@@ -2,14 +2,13 @@ import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { won } from '../domain/money';
 import { budgetMonthOf } from '../domain/period';
-import { TAX_TYPES, demoAssets } from '../data/demo';
+import { TAX_TYPES } from '../data/demo';
 import { useApp } from '../state/store';
 import { monthTodo } from '../state/todo';
 
 export type EntryType = 'salary' | 'bonus' | 'interest' | 'tax';
 const TITLE: Record<EntryType, string> = { salary: '급여 입력', bonus: '상여금 입력', interest: '대출 이자 입력', tax: '세금 입력' };
 const toNum = (v: string) => Number(v.replace(/[^\d]/g, ''));
-const MANUAL_LOANS = demoAssets.loans.filter((l) => l.interestSource === 'manual');
 
 function Money({ label, sub, value, onChange }: { label: string; sub?: string; value: string; onChange: (v: string) => void }) {
   return (
@@ -25,8 +24,10 @@ export function EntrySheet({ type, onClose }: { type: EntryType; onClose: () => 
   const today = useApp((s) => s.today);
   const txs = useApp((s) => s.txs);
   const addEntry = useApp((s) => s.addEntry);
+  const loans = useApp((s) => s.profile.loans);
+  const MANUAL_LOANS = useMemo(() => loans.filter((l) => l.interestSource === 'manual'), [loans]);
   const period = budgetMonthOf(today);
-  const todo = useMemo(() => monthTodo(txs, period, MANUAL_LOANS.map((l) => l.id)), [txs, period]);
+  const todo = useMemo(() => monthTodo(txs, period, MANUAL_LOANS.map((l) => l.id)), [txs, period, MANUAL_LOANS]);
 
   const [date, setDate] = useState(type === 'salary' ? period.start : today);
   const [me, setMe] = useState(todo.salary.me.done ? '' : String(todo.salary.me.last || ''));
