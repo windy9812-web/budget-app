@@ -160,9 +160,6 @@ export function Analysis() {
               <tbody>{[...shown].reverse().map((m) => <tr key={m.key}><td>{monthLabel(m.key)} {m.key.slice(0, 4)}</td><td>{manShort(metric.get(m))}</td></tr>)}</tbody>
             </table>
           ) : <MonthBars series={shown} get={metric.get} label={metric.label} overIsBad={metric.id !== 'income'} />}
-          <p className="txhint" style={{ padding: '0 4px 4px' }}>
-            진행 중인 {monthLabel(current)}({Number(cur.start.slice(5, 7))}/{Number(cur.start.slice(8))}~{Number(cur.end.slice(5, 7))}/{Number(cur.end.slice(8))})은 끝난 다음 날부터 여기에 들어가요.
-          </p>
         </div>
       </section>
 
