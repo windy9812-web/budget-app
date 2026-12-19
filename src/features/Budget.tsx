@@ -89,6 +89,8 @@ export function Budget() {
   const taxYear = taxTxs.reduce((a, t) => a + t.amount, 0);
   const taxByType = [...taxTxs.reduce((m, t) => m.set(t.l2 ?? '기타 세금', (m.get(t.l2 ?? '기타 세금') ?? 0) + t.amount), new Map<string, number>())];
   const [editTax, setEditTax] = useState<AppTx | null>(null);
+  const [taxOpen, setTaxOpen] = useState(false);
+  const TAX_PREVIEW = 3;
 
   return (
     <>
@@ -121,13 +123,20 @@ export function Budget() {
         {taxTxs.length ? (
           <>
             <p className="taxsum num">{taxByType.map(([k, v]) => `${k} ${manShort(v)}`).join(' · ')}</p>
-            {taxTxs.map((t) => (
+            {taxTxs.slice(0, taxOpen ? undefined : TAX_PREVIEW).map((t) => (
               <button key={t.id} className="press fixrow num" onClick={() => setEditTax(t)} aria-label={`${txName(t)} 종류 고치기`}>
                 <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {t.l2} · {t.source === 'sms' ? '문자 자동' : '직접 입력'}</small></span>
                 <span className="v">{won(t.amount)}</span>
               </button>
             ))}
-            <p className="txhint" style={{ padding: '0 16px 12px' }}>누르면 종류(재산세·토지세 등)를 고칠 수 있어요. 문자가 없는 건 홈 '할 일'에서 입력해요.</p>
+            <div className="taxfoot">
+              <span className="txhint">항목 수정 가능</span>
+              {taxTxs.length > TAX_PREVIEW && (
+                <button className="linkbtn" onClick={() => setTaxOpen(!taxOpen)} aria-expanded={taxOpen}>
+                  {taxOpen ? '접기' : `${taxTxs.length}건 모두 보기`}
+                </button>
+              )}
+            </div>
           </>
         ) : <div className="empty"><div>{year}년에 낸 {TAX_LABEL}이 없어요.</div><small>시·구청 납부, 경찰청 범칙금 문자는 자동으로 기록돼요. 그 밖의 건 홈 '할 일'에서 입력해요.</small></div>}
       </Section>

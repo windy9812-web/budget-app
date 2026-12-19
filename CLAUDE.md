@@ -326,7 +326,7 @@ type Tx = {
 - **가져오기(설정 → 데이터 → 파일에서 가져오기)**: 백업 형식 `{ app: 'retire-ledger', v, savedAt, data: { txs?, caps?, profile?, minusBalance? } }`(`src/data/backup.ts`). 거래·상한·내 정보 중 골라서 바꾼다(데모 상태면 데모 기록을 먼저 비움).
   개인 데이터 → 가져오기 파일은 `scripts/make-import.ts`(SMS Backup & Restore XML + 수입 TSV + personal 설정)로 만들고 결과는 `config/*.local.json`에만 둔다(커밋 금지). 지난 예산 월 이전의 '분류 대기'는 정리(카드는 변동비/기타 확정, 제안 있는 은행 건 확정, 나머지 개인 이체는 제외).
 - **평균은 기록이 처음 생긴 달부터**(`sinceFirstData`): 문자 기록이 없던 달(0원)이 분석 평균·상한 제안을 낮추지 않게.
-- **분석 연도별 합계**는 변동비 기록이 3개월 이상인 첫 해부터(`yearlyTotalsTrimmed`, 사용자 결정). 진행 중인 예산 월은 끝난 다음 날부터 분석에 들어간다(차트 아래 안내).
+- **분석 연도별 합계**는 변동비 기록이 3개월 이상인 첫 해부터(`yearlyTotalsTrimmed`, 사용자 결정). 진행 중인 예산 월은 끝난 다음 날부터 분석에 들어간다(화면 안내 문구는 사용자 요청으로 뺌). 예산 탭 세금&범칙금 목록은 최근 3건 + '모두 보기/접기', 안내는 '항목 수정 가능'.
 - **변동비 남은 돈은 두 기준**: 항목 상한 합계 + 설정의 생활비통장 이체액(`profile.allocation.living`) — 홈·예산 판정 블록에 '생활비통장 N 기준 남은/초과'(`LivingRow`).
 - **대출 이자 알림톡(카카오톡)**: 문자가 아니라 앱이 읽을 수 없음 → 이자 입력 시트의 '은행 알림톡 붙여넣기'(`parseLoanNotice`: 납입이자·대출잔액·납입예정일). 잔액이 같은(1% 안쪽) 직접 입력 대출에 채우고 날짜는 납입예정일. 자동으로 받으려면 나중에 알림 접근 권한(NotificationListener) 플러그인 필요(❓).
 - 안드로이드 15+ edge-to-edge: `adjustMarginsForEdgeToEdge: 'force'` + 상태 표시줄 색 = 앱 바탕, 아이콘 어둡게.
