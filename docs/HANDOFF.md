@@ -1,4 +1,6 @@
-# 작업 이어가기 안내 (PC로 옮길 때) — 2026-12-19 기준
+# 작업 이어가기 안내 (PC로 옮길 때) — 2026-12-20 기준
+
+> **PC 이전은 끝났다(2026-12-19).** 최신 진행 현황·다음 할 일은 `CLAUDE.md` §11, PC 작업 메모는 §9.1.
 
 > 이 문서는 **공개 저장소에 올라간다**. 실제 금액·이름·계좌·문자 원문은 넣지 않는다.
 > 개인 자료와 실제 값이 담긴 시작 프롬프트는 따로 받은 **개인 패키지(zip)** 안의 `00-시작-프롬프트.md`에 있다.
@@ -6,11 +8,11 @@
 ## 1. 지금 상태 한눈에
 - 앱: 은퇴 준비 가계부 v2. React 19 + TypeScript + Vite 6 + Zustand, 테스트는 Vitest와 Playwright 스모크.
 - 안드로이드: Capacitor 7로 감싼 APK.
-  - GitHub Actions(`.github/workflows/android.yml`)가 main에 푸시될 때마다 빌드해서 **Releases `apk-2.0.N`**으로 올린다. 마지막은 2.0.10.
+  - GitHub Actions(`.github/workflows/android.yml`)가 main에 푸시될 때마다 빌드해서 **Releases `apk-2.0.N`**으로 올린다. 마지막은 2.0.11(문자 자동 읽기).
 - 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/ — Pages에는 저장소의 `v2/` 폴더가 그대로 올라간다.
 - 데이터: 폰 안(IndexedDB)에만 저장한다. 저장본 형식은 **v4**(`src/data/snapshot.ts`, 문자 설정·마지막 읽은 시각 추가).
   - v1~v3 저장본은 읽을 때 자동으로 옮겨진다.
-- 테스트: Vitest 206개 + node 테스트 19개, e2e 스모크 OK.
+- 테스트: Vitest 223개 + node 테스트 19개.
 - 규칙·설계의 정본은 **`CLAUDE.md`**다. 작업 전에 반드시 읽는다.
 
 ## 2. PC 준비 (Windows 기준, 한 번만)
