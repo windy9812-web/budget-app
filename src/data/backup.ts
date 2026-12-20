@@ -1,17 +1,19 @@
 /**
  * 백업 파일 가져오기. 파일은 사용자가 직접 기기에 넣는다(서버 없음).
- * 형식: { app: 'retire-ledger', v, savedAt, data: { txs?, caps?, profile?, minusBalance? } }
+ * 형식: { app: 'retire-ledger', v, savedAt, data: { txs?, caps?, profile?, minusBalance?, smsSettings? } }
  */
 import type { BudgetCap } from '../domain/summary';
 import type { Profile } from '../domain/profile';
 import { kstDate } from '../domain/time';
 import type { AppTx } from './demo';
 import { isArr, isObj, isProfile, isTxList, renameL2 } from './snapshot';
+import { isSmsSettings, type SmsSettings } from '../domain/sms-settings';
 
 export const BACKUP_APP = 'retire-ledger';
 
-export type Backup = { savedAt: number; txs?: AppTx[]; caps?: BudgetCap[]; profile?: Profile; minusBalance?: number };
-export type ImportParts = { txs: boolean; caps: boolean; profile: boolean };
+export type Backup = { savedAt: number; txs?: AppTx[]; caps?: BudgetCap[]; profile?: Profile; minusBalance?: number; smsSettings?: SmsSettings };
+/** sms = 문자 자동 분류 설정(없는 파일이면 무시). */
+export type ImportParts = { txs: boolean; caps: boolean; profile: boolean; sms?: boolean };
 
 const isCaps = (x: unknown) => isArr(x) && x.every((c) => isObj(c) && typeof c.l1 === 'string' && typeof c.l2 === 'string' && Number.isInteger(c.cap) && (c.cap as number) >= 0);
 
@@ -24,7 +26,8 @@ export function parseBackup(raw: unknown): Backup | null {
   if (d.caps !== undefined) { if (!isCaps(d.caps)) return null; out.caps = renameL2(d.caps as BudgetCap[]); }
   if (d.profile !== undefined) { if (!isProfile(d.profile)) return null; out.profile = d.profile as Profile; }
   if (d.minusBalance !== undefined) { if (!Number.isInteger(d.minusBalance)) return null; out.minusBalance = d.minusBalance as number; }
-  if (!out.txs && !out.caps && !out.profile) return null;
+  if (d.smsSettings !== undefined) { if (!isSmsSettings(d.smsSettings)) return null; out.smsSettings = d.smsSettings; }
+  if (!out.txs && !out.caps && !out.profile && !out.smsSettings) return null;
   return out;
 }
 
@@ -35,5 +38,6 @@ export function summarizeBackup(b: Backup) {
     txs: b.txs ? { count: b.txs.length, from: times.length ? kstDate(Math.min(...times)).slice(0, 7) : '', to: times.length ? kstDate(Math.max(...times)).slice(0, 7) : '' } : undefined,
     caps: b.caps ? b.caps.length : undefined,
     profile: b.profile ? { retireMonth: b.profile.retireMonth, loans: b.profile.loans.length, properties: b.profile.properties.length } : undefined,
+    sms: b.smsSettings ? true : undefined,
   };
 }

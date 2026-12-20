@@ -3,13 +3,16 @@
  *
  *   npx vite-node --root . scripts/make-import.ts -- \
  *     --config config/personal.local.json --sms <SMS Backup&Restore .xml> \
- *     --income config/income.local.tsv --today YYYY-MM-DD --out config/import.local.json
+ *     --income config/income.local.tsv --today YYYY-MM-DD --out config/import.local.json \
+ *     [--sms-settings-out config/sms-settings.local.json]
  *
  * - 문자: 앱과 같은 processSms로 분류. 지난 달 이전의 '분류 대기'는 정리(카드는 변동비/기타로 확정,
  *   분류 제안이 있는 은행 건은 확정, 나머지 개인 이체·입금은 제외) → 분류 탭이 넘치지 않게.
  * - 수입: TSV(첫 줄 = month + 'inCategory[:메모]' 열 이름), 각 달 21일 입금으로 기록.
  * - 상한: 카드 문자가 온전히 있는 끝난 예산 월들의 변동비 평균(만원 반올림), 아이 용돈 = 분배액.
  * - 내 정보: config의 profile 블록 그대로(검사 통과해야 함), 마통 잔액 = config.minusBalance.
+ * - 문자 설정(폰 문자 자동 읽기용): 공과금통장 끝자리·아이·본인 이름·지역 가맹점·대출 이자 낱말.
+ *   --sms-settings-out 을 주면 문자 설정만 든 파일도 만든다(폰 기록을 바꾸지 않고 설정만 넣을 때).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BACKUP_APP } from '../src/data/backup';
@@ -23,6 +26,7 @@ import { validateProfile, type Profile } from '../src/domain/profile';
 import { processSms } from '../src/domain/sms/route';
 import { kstDate, kstEpoch } from '../src/domain/time';
 import { readSmsBackup } from './sms-backup';
+import { isSmsSettings, type SmsSettings } from '../src/domain/sms-settings';
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const P = JSON.parse(readFileSync(arg('config')!, 'utf8'));
@@ -91,6 +95,16 @@ const profile: Profile = P.profile;
 const errs = validateProfile(profile, today);
 if (Object.keys(errs).length) throw new Error('profile 검사 실패: ' + JSON.stringify(errs));
 
-writeFileSync(arg('out')!, JSON.stringify({ app: BACKUP_APP, v: 2, savedAt: Date.now(), data: { txs, caps, profile, minusBalance: P.minusBalance } }));
+// 5) 문자 설정
+const smsSettings: SmsSettings = {
+  utilityAccountTail: String(P.utilityAccountTail), childName: P.childName, selfNames: P.selfNames ?? [],
+  localMerchants: P.localMerchants,
+  loanMatches: P.loans.filter((l: { interestMatch?: string[] }) => l.interestMatch?.length).map((l: { id: string; interestMatch: string[] }) => ({ id: l.id, interestMatch: l.interestMatch })),
+};
+if (!isSmsSettings(smsSettings)) throw new Error('문자 설정 모양이 틀렸어요');
+
+writeFileSync(arg('out')!, JSON.stringify({ app: BACKUP_APP, v: 2, savedAt: Date.now(), data: { txs, caps, profile, minusBalance: P.minusBalance, smsSettings } }));
+const smsOut = arg('sms-settings-out');
+if (smsOut) writeFileSync(smsOut, JSON.stringify({ app: BACKUP_APP, v: 2, savedAt: Date.now(), data: { smsSettings } }));
 const review = txs.filter((t) => t.status === 'needs_review').length;
 console.log(JSON.stringify({ sms: smsCount, income: txs.length - smsCount, review, dropped, capMonths: fullMonths, caps: caps.filter((c) => c.l1 === '변동비').map((c) => `${c.l2} ${c.cap}`), varCapSum: caps.filter((c) => c.l1 === '변동비').reduce((s, c) => s + c.cap, 0) }, null, 1));

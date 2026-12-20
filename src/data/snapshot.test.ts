@@ -7,7 +7,7 @@ describe('저장본(snapshot)', () => {
     const snap = toSnapshot(s, 1_000);
     expect(snap.v).toBe(SNAPSHOT_VERSION);
     expect(snap.savedAt).toBe(1_000);
-    expect(Object.keys(snap.data).sort()).toEqual(['capHistory', 'caps', 'learned', 'minusBalance', 'minusHistory', 'onboarded', 'profile', 'repayments', 'txs']);
+    expect(Object.keys(snap.data).sort()).toEqual(['capHistory', 'caps', 'learned', 'minusBalance', 'minusHistory', 'onboarded', 'profile', 'repayments', 'smsLastReadAt', 'smsSettings', 'txs']);
     expect(JSON.stringify(snap)).not.toContain('"today"');
   });
   it('JSON 왕복 후 그대로 읽힌다', () => {
@@ -82,5 +82,23 @@ describe('저장본 v2 → v3: 세금&범칙금 옮기기(한 번만)', () => {
     const snap = JSON.parse(JSON.stringify(toSnapshot(s, 1)));
     snap.data.txs = [tx({ counterparty: '경찰청_홍길동', l1: '고정비', l2: '공과금' })];
     expect(parseSnapshot(snap)!.txs[0]!.l1).toBe('고정비');
+  });
+});
+
+describe('저장본 v3 → v4 이전(문자 자동 읽기)', () => {
+  it('v3에는 문자 설정이 없다 → 설정 전(null)·0으로 읽고 거래는 그대로', () => {
+    const s = createAppStore('2026-12-18').getState();
+    const { smsSettings: _a, smsLastReadAt: _b, ...v3data } = toSnapshot(s, 1).data;
+    const back = parseSnapshot({ v: 3, savedAt: 1, data: v3data });
+    expect(back?.smsSettings).toBeNull();
+    expect(back?.smsLastReadAt).toBe(0);
+    expect(back?.txs).toEqual(s.txs);
+  });
+  it('v4 문자 설정 모양이 틀리면 null', () => {
+    const ok = toSnapshot(createAppStore('2026-12-18').getState(), 1);
+    expect(parseSnapshot({ ...ok, data: { ...ok.data, smsSettings: { childName: 1 } } })).toBeNull();
+    expect(parseSnapshot({ ...ok, data: { ...ok.data, smsLastReadAt: 'x' } })).toBeNull();
+    const good = { utilityAccountTail: '000000', childName: '홍길동', selfNames: ['김철수'] };
+    expect(parseSnapshot({ ...ok, data: { ...ok.data, smsSettings: good } })?.smsSettings).toEqual(good);
   });
 });

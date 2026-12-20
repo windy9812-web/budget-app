@@ -310,10 +310,12 @@ type Tx = {
   차트 SVG 직접 구현, 테스트 Vitest(도메인) + Playwright(UI, 브라우저 모드).
 - **안드로이드 껍데기**: Capacitor 7. 저장은 `@capacitor-community/sqlite`(기기 내 SQLite, SQLCipher 암호화) —
   브라우저 개발 모드에서는 같은 인터페이스의 IndexedDB 어댑터 사용 (`src/data/adapter.ts`).
-- **문자 읽기**: 자체 Capacitor 플러그인 `android/.../SmsReaderPlugin.kt`
-  - `READ_SMS`, `RECEIVE_SMS` 권한. 발신번호 화이트리스트(1588-9955/8900/5000)만 읽고 나머지 문자는 절대 읽지 않는다.
-  - `importHistory(since)`: `content://sms/inbox`에서 기간·발신번호로 조회 → 최초 12개월 분석용.
-  - `BroadcastReceiver`로 새 문자 수신 시 앱 DB에 넣고 "분류 대기"/경고 알림.
+- **문자 읽기(구현됨, 2.0.11~)**: 자체 Capacitor 플러그인 `android/.../SmsReaderPlugin.java`(MainActivity에서 등록)
+  - `READ_SMS` 권한만. 발신번호 화이트리스트(1588-9955/8900/5000)만 돌려주고 나머지 문자는 버린다.
+  - `read({since, senders})`: `content://sms/inbox` + `content://mms/inbox`(긴 문자: addr type 137, part text/plain). RCS(채팅+)는 제조사 저장소라 못 읽을 수 있음(❓ 폰에서 확인).
+  - 앱을 열 때·다시 볼 때 읽는다(`src/state/sms-device.ts`, 수신 리시버 없음 — 받은 문자함을 다시 보므로 앱이 꺼져 있던 동안의 문자도 들어옴).
+  - 분류: `domainConfigOf(profile, smsSettings)`(`src/domain/sms-settings.ts`) → `ingestSms`(`src/data/sms-ingest.ts`): 수신 시각+본문으로 중복 제거(가져오기 파일 id `sms-<수신시각>-…`와도), 무시할 문자는 넣지 않음, 학습 규칙 사용. 다음 읽기는 `smsLastReadAt`과 마지막 문자 거래 중 늦은 쪽 − 1일부터.
+  - 문자 설정(`smsSettings`: 공과금통장 끝자리·아이·본인 이름·지역 가맹점·대출 이자 낱말)은 기기 저장(저장본 v4). 설정 탭 '문자 자동 읽기'에서 입력하거나 가져오기 파일(`smsSettings`, `make-import --sms-settings-out`으로 설정만 든 파일)로 넣는다. 끝자리·아이 이름이 없으면 읽지 않는다.
   - Play 스토어 배포 안 함(문자 권한 정책). 사이드로드 APK 전용.
 - **빌드·배포**: APK는 **GitHub Actions**에서 빌드해 Releases에 올리고 폰에서 받아 설치(이 작업 공간엔 Android SDK 없음).
   서명 키는 Actions Secrets에 보관. GitHub Pages에는 **가짜 데이터 데모**만 올린다.

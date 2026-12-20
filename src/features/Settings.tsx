@@ -6,6 +6,7 @@ import { manShort, won } from '../domain/money';
 import { useApp } from '../state/store';
 import { deviceInfo, resetDeviceData, usePersistStatus } from '../state/device';
 import { ImportPanel } from './ImportPanel';
+import { SmsPanel } from './SmsPanel';
 import { Section, monthLabel } from '../ui/kit';
 import { useCapStats } from './useCapStats';
 import { useSummary } from './useSummary';
@@ -123,6 +124,8 @@ export function Settings() {
             <button className="btn sub" onClick={() => { location.hash = 'setup'; }}>수정</button></div>
         )}
       </Section>
+
+      <SmsPanel />
 
       <Section title="데이터">
         <div className="field"><span className="n">보관 기간<small>오래된 기록은 자동으로 정리돼요</small></span><span className="num" style={{ fontWeight: 600 }}>최근 {RETENTION_MONTHS / 12}년</span></div>

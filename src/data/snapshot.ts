@@ -1,11 +1,12 @@
 import type { AppState } from '../state/store';
 import { demoProfile } from './demo';
 import { taxCategory } from '../domain/classify/tax-rules';
+import { isSmsSettings } from '../domain/sms-settings';
 
 /** 기기에 저장하는 형식의 버전. 형식이 바뀌면 올리고 parseSnapshot에 이전(migration) 규칙을 둔다. */
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 
-export const PERSISTED_KEYS = ['txs', 'caps', 'learned', 'capHistory', 'minusBalance', 'minusHistory', 'repayments', 'profile', 'onboarded'] as const;
+export const PERSISTED_KEYS = ['txs', 'caps', 'learned', 'capHistory', 'minusBalance', 'minusHistory', 'repayments', 'profile', 'onboarded', 'smsSettings', 'smsLastReadAt'] as const;
 export type Persisted = Pick<AppState, (typeof PERSISTED_KEYS)[number]>;
 export type Snapshot = { v: number; savedAt: number; data: Persisted };
 
@@ -54,12 +55,16 @@ export function parseSnapshot(raw: unknown): Persisted | null {
   if (!isObj(raw) || !isObj(raw.data)) return null;
   let d = raw.data;
   if (raw.v === 1) d = { ...d, profile: demoProfile, onboarded: true };
-  else if (raw.v !== 2 && raw.v !== SNAPSHOT_VERSION) return null;
+  else if (raw.v !== 2 && raw.v !== 3 && raw.v !== SNAPSHOT_VERSION) return null;
+  // v1~v3 → v4: 문자 자동 읽기 설정·마지막 읽은 시각이 생김(없으면 아직 설정 전)
+  if (raw.v !== SNAPSHOT_VERSION) d = { ...d, smsSettings: null, smsLastReadAt: 0 };
+  if (d.smsSettings !== null && !isSmsSettings(d.smsSettings)) return null;
+  if (typeof d.smsLastReadAt !== 'number' || !Number.isFinite(d.smsLastReadAt)) return null;
   if (!isArr(d.txs) || !isArr(d.caps) || !isArr(d.learned) || !isArr(d.capHistory) || !isArr(d.minusHistory) || !isArr(d.repayments)) return null;
   if (typeof d.minusBalance !== 'number' || !Number.isInteger(d.minusBalance)) return null;
   if (typeof d.onboarded !== 'boolean' || !isProfile(d.profile)) return null;
   if (!isTxList(d.txs)) return null;
-  if (raw.v !== SNAPSHOT_VERSION) d = { ...d, txs: moveTaxTxs(d.txs as unknown[]) };
+  if (raw.v === 1 || raw.v === 2) d = { ...d, txs: moveTaxTxs(d.txs as unknown[]) };
   d = { ...d, txs: renameL2(d.txs as unknown[]), caps: renameL2(d.caps as unknown[]), learned: renameL2(d.learned as unknown[]), capHistory: renameL2(d.capHistory as unknown[]) };
   return d as unknown as Persisted;
 }

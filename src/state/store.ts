@@ -10,6 +10,7 @@ import { buildDemoHistory, buildDemoTxs, defaultCaps, demoAssets, demoCaps, demo
 import { loanBalanceOf, openingDebtOf, type Profile } from '../domain/profile';
 import type { Backup, ImportParts } from '../data/backup';
 import type { BudgetCap } from '../domain/summary';
+import type { SmsSettings } from '../domain/sms-settings';
 
 /** 직접 입력: 급여(나/배우자)·상여금·대출 이자·세금. date는 'YYYY-MM-DD'. */
 export type Entry =
@@ -51,6 +52,13 @@ export type AppState = {
   updateProfile: (profile: Profile) => void;
   /** 백업 파일 가져오기. 데모 상태였다면 데모 기록을 먼저 비운다. 고른 부분만 바꾼다. */
   importBackup: (b: Backup, parts: ImportParts) => void;
+  /** 문자 자동 분류용 개인 설정(공과금통장 끝자리·아이 이름·본인 이름 등). 없으면 자동 읽기를 하지 않는다. */
+  smsSettings: SmsSettings | null;
+  setSmsSettings: (s: SmsSettings) => void;
+  /** 폰 문자를 마지막으로 읽은 문자 수신 시각(ms). 다음엔 이 뒤부터 읽는다. */
+  smsLastReadAt: number;
+  /** 폰에서 읽은 새 문자 거래를 넣는다(중복은 호출 전에 거름). */
+  addSmsTxs: (added: AppTx[], readAt: number) => void;
 };
 
 export type Repayment = { loanId: string; amount: number; date: string };
@@ -85,6 +93,16 @@ export function createAppStore(today: string) {
     repayments: [],
     profile: demoProfile,
     onboarded: false,
+    smsSettings: null,
+    smsLastReadAt: 0,
+    setSmsSettings: (smsSettings) => set({ smsSettings }),
+    addSmsTxs: (added, readAt) => set((s) => {
+      const smsLastReadAt = Math.max(s.smsLastReadAt, readAt);
+      if (!added.length) return { smsLastReadAt };
+      const ids = new Set(s.txs.map((t) => t.id));
+      const fresh = added.filter((t) => !ids.has(t.id));
+      return { smsLastReadAt, txs: pruneHistory([...fresh, ...s.txs], s.today).sort((x, y) => y.occurredAt - x.occurredAt) };
+    }),
     startReal: (profile, minusBalance) => set(() => ({
       profile: { ...profile, mode: 'real', openingDebt: openingDebtOf(profile.loans, minusBalance) },
       onboarded: true, txs: [], caps: defaultCaps.map((c) => ({ ...c })), learned: [], capHistory: [],
@@ -107,6 +125,7 @@ export function createAppStore(today: string) {
         next.onboarded = true;
         if (b.minusBalance !== undefined) next.minusBalance = b.minusBalance;
       }
+      if (parts.sms && b.smsSettings) next.smsSettings = b.smsSettings;
       return next;
     }),
     addRepayment: (r) => set((s) => {

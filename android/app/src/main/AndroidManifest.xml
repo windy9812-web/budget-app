@@ -38,4 +38,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 카드사·은행 문자만 읽는다(발신번호 화이트리스트, SmsReaderPlugin) -->
+    <uses-permission android:name="android.permission.READ_SMS" />
 </manifest>

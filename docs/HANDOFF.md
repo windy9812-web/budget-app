@@ -8,8 +8,8 @@
 - 안드로이드: Capacitor 7로 감싼 APK.
   - GitHub Actions(`.github/workflows/android.yml`)가 main에 푸시될 때마다 빌드해서 **Releases `apk-2.0.N`**으로 올린다. 마지막은 2.0.10.
 - 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/ — Pages에는 저장소의 `v2/` 폴더가 그대로 올라간다.
-- 데이터: 폰 안(IndexedDB)에만 저장한다. 저장본 형식은 **v3**(`src/data/snapshot.ts`).
-  - v1·v2 저장본은 읽을 때 자동으로 옮겨진다.
+- 데이터: 폰 안(IndexedDB)에만 저장한다. 저장본 형식은 **v4**(`src/data/snapshot.ts`, 문자 설정·마지막 읽은 시각 추가).
+  - v1~v3 저장본은 읽을 때 자동으로 옮겨진다.
 - 테스트: Vitest 206개 + node 테스트 19개, e2e 스모크 OK.
 - 규칙·설계의 정본은 **`CLAUDE.md`**다. 작업 전에 반드시 읽는다.
 
@@ -49,6 +49,7 @@
   npx vite-node --root . scripts/make-import.ts -- --config config/personal.local.json --sms <SMS Backup&Restore xml> --income config/income.local.tsv --today YYYY-MM-DD --out config/import.local.json
   ```
   결과 파일은 폰에서 설정 → 데이터 → 파일에서 가져오기로 넣는다. 가져오면 지금 기록이 그 파일 내용으로 바뀐다.
+  - `--sms-settings-out config/sms-settings.local.json`을 더하면 **문자 설정만 든 파일**도 만든다(폰 기록은 그대로 두고 문자 자동 읽기 설정만 넣을 때).
 - **커밋 전:** diff에 개인 정보(이름·금액·계좌·지역)가 없는지 grep으로 확인한다. 테스트 픽스처는 가짜 값만 쓴다.
 
 ## 4. 지금까지 만든 기능 (요약)
@@ -73,7 +74,7 @@
 - **대출 이자 알림톡(카카오톡):** 앱이 읽을 수 없어서 이자 입력 시트에 '은행 알림톡 붙여넣기'를 두었다(`src/domain/sms/loan-notice.ts`).
 
 ## 5. 남은 일 / 확인할 것
-- [ ] 안드로이드 **문자 읽기 플러그인**(`READ_SMS`, 화이트리스트 발신번호만). RCS 메시지는 SMS 저장소에 없을 수 있다(❓). 지금은 백업 파일 가져오기로만 넣는다.
+- [x] 안드로이드 **문자 읽기 플러그인**(`READ_SMS`, 화이트리스트 발신번호만, 앱 열 때마다) — 2026-12-20. 폰에서 확인할 것: 긴 문자(MMS)·RCS가 읽히는지(설정 탭 '마지막 읽기'의 일반/긴 문자 건수).
 - [ ] 알림톡 자동 받기: 알림 접근 권한(NotificationListener) 플러그인(❓).
 - [ ] 앱 안에서 **내보내기/암호화 백업**(지금은 가져오기만 있음, 평문 JSON).
 - [ ] 지문/PIN 잠금, SQLite(SQLCipher) 어댑터(지금은 IndexedDB).
