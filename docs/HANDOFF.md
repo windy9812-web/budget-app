@@ -6,7 +6,7 @@
 > 개인 자료와 실제 값이 담긴 시작 프롬프트는 따로 받은 **개인 패키지(zip)** 안의 `00-시작-프롬프트.md`에 있다.
 
 ## 1. 지금 상태 한눈에
-- 앱: 은퇴 준비 가계부 v2. React 19 + TypeScript + Vite 6 + Zustand, 테스트는 Vitest와 Playwright 스모크.
+- 앱: 목표 가계부 v2(옛 이름: 은퇴 준비 가계부). React 19 + TypeScript + Vite 6 + Zustand, 테스트는 Vitest와 Playwright 스모크.
 - 안드로이드: Capacitor 7로 감싼 APK.
   - GitHub Actions(`.github/workflows/android.yml`)가 main에 푸시될 때마다 빌드해서 **Releases `apk-2.0.N`**으로 올린다. 마지막은 2.0.11(문자 자동 읽기).
 - 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/ — Pages에는 저장소의 `v2/` 폴더가 그대로 올라간다.

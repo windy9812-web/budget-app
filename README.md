@@ -33,7 +33,7 @@ npm test
 
 ## v2 데모 (개발 중)
 
-은퇴 준비 가계부 v2 화면 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/
+목표 가계부(옛 이름: 은퇴 준비 가계부) v2 화면 데모(가짜 데이터): https://windy9812-web.github.io/budget-app/v2/
 
 ```
 npm install

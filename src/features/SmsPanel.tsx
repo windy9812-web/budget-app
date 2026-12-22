@@ -39,7 +39,7 @@ function SmsPanelInner() {
     ? { s: 'inactive' as const, t: '안드로이드 앱에서만 읽을 수 있어요' }
     : mode !== 'real' ? { s: 'inactive' as const, t: '내 정보로 시작한 뒤 켜져요' }
     : !ready ? { s: 'info' as const, t: '아래 문자 설정을 넣어 주세요' }
-    : st.permission !== 'granted' ? { s: 'warn' as const, t: st.permission === 'denied' ? '권한이 꺼져 있어요 — 폰 설정 → 앱 → 은퇴 가계부 → 권한 → SMS' : '문자 읽기 권한이 필요해요' }
+    : st.permission !== 'granted' ? { s: 'warn' as const, t: st.permission === 'denied' ? '권한이 꺼져 있어요 — 폰 설정 → 앱 → 목표 가계부 → 권한 → SMS' : '문자 읽기 권한이 필요해요' }
     : st.error ? { s: 'alarm' as const, t: st.error }
     : { s: 'ok' as const, t: st.running ? '읽는 중…' : '켜짐 · 앱을 열 때마다 새 문자를 읽어요' };
 

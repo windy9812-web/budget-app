@@ -103,7 +103,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
   return (
     <div className="welcome">
       <ShieldCheck className="i" aria-hidden />
-      <h1 className="title">은퇴 준비 가계부</h1>
+      <h1 className="title">목표 가계부</h1>
       <p>이번 달 생활비, 마이너스통장, 대출 상환을 한 화면에서 봐요.<br />입력한 정보는 <b>이 기기에만</b> 저장되고 밖으로 나가지 않아요.</p>
       <button className="btn" onClick={onStart}>내 정보로 시작</button>
       <button className="btn sub" onClick={startDemo}>데모 둘러보기</button>
