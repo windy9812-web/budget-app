@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { normalizeMerchant } from '../domain/classify/merchant-rules';
 import { won } from '../domain/money';
+import { signedAmount } from '../domain/summary';
 import type { Category } from '../domain/sms/types';
 import { kstDate } from '../domain/time';
 import type { AppTx } from '../data/demo';
@@ -41,8 +42,8 @@ export function ReclassifySheet({ t, onClose }: { t: AppTx; onClose: () => void 
       <div className="sheet" role="dialog" aria-modal="true" aria-label="분류 고치기" onClick={(e) => e.stopPropagation()}>
         <div className="sh"><h3>분류 고치기</h3><button className="iconbtn" onClick={onClose} aria-label="닫기"><X className="i" /></button></div>
         <div className="field num">
-          <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · 지금 {txCategory(t)}</small></span>
-          <b>{won(t.amount)}</b>
+          <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · 지금 {txCategory(t)}{t.cancel && ' · 취소'}</small></span>
+          <b>{won(signedAmount(t))}</b>
         </div>
         {same > 1 && (
           <label className="field check">

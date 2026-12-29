@@ -6,6 +6,13 @@ export function smsLines(text: string): string[] {
   return text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && l !== '[Web발신]');
 }
 
+/**
+ * 카드 문자 머리글의 동작 낱말. '승인취소'가 '승인'으로 읽히지 않게 **취소 종류를 승인보다 먼저** 둔다
+ * (예전에 '우리카드(1234)승인취소'를 승인으로 읽어 취소가 한 번 더 더해졌다).
+ */
+export const CARD_ACTION = '승인\\s*취소|취소완료|매출\\s*취소|취소|승인|거절|매출접수';
+export const isCancelAction = (a: string | undefined) => a !== undefined && a.includes('취소');
+
 export const AMOUNT_LINE = /^([\d,]+)원(?:\s*(?:일시불|\d+개월))?$/;
 export const DATETIME_LINE = /^(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})$/;
 

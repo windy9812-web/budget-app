@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { koreanWon, manShort, won } from '../domain/money';
-import type { BudgetRow } from '../domain/summary';
+import { signedAmount, spendSign, type BudgetRow } from '../domain/summary';
 import { kstDate } from '../domain/time';
 import { useCapStats } from './useCapStats';
 import { useApp } from '../state/store';
@@ -21,7 +21,7 @@ function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start
   const recent = open
     ? txs.filter((t) => {
         const d = kstDate(t.occurredAt);
-        return t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && t.direction === 'out' && d >= period.start && d <= period.end;
+        return t.status === 'confirmed' && t.l1 === r.l1 && t.l2 === r.l2 && spendSign(t) !== 0 && d >= period.start && d <= period.end;
       })
     : [];
   return (
@@ -56,7 +56,7 @@ function Row({ r, tick, period }: { r: BudgetRow; tick?: number; period: { start
                   <li key={t.id}>
                     {t.source === 'sms' ? (
                       <button className="txbtn" onClick={() => setEdit(t)} aria-label={`${t.merchant ?? t.counterparty ?? '거래'} 분류 고치기`}>
-                        <span>{shortDate(kstDate(t.occurredAt))} · {t.merchant ?? t.counterparty}</span><span>{won(t.amount)}</span>
+                        <span>{shortDate(kstDate(t.occurredAt))} · {t.merchant ?? t.counterparty}{t.cancel && ' · 취소'}</span><span>{won(signedAmount(t))}</span>
                       </button>
                     ) : <><span>{shortDate(kstDate(t.occurredAt))} · {t.memo ?? '직접 입력'}</span><span>{won(t.amount)}</span></>}
                   </li>
@@ -84,10 +84,10 @@ export function Budget() {
   const child = group('아이생활비');
   const txs = useApp((x) => x.txs);
   const year = s.period.end.slice(0, 4);
-  const taxTxs = txs.filter((t) => t.status === 'confirmed' && t.l1 === '세금' && t.direction === 'out' && kstDate(t.occurredAt).startsWith(year))
+  const taxTxs = txs.filter((t) => t.status === 'confirmed' && t.l1 === '세금' && spendSign(t) !== 0 && kstDate(t.occurredAt).startsWith(year))
     .sort((a, b) => b.occurredAt - a.occurredAt);
-  const taxYear = taxTxs.reduce((a, t) => a + t.amount, 0);
-  const taxByType = [...taxTxs.reduce((m, t) => m.set(t.l2 ?? '기타 세금', (m.get(t.l2 ?? '기타 세금') ?? 0) + t.amount), new Map<string, number>())];
+  const taxYear = taxTxs.reduce((a, t) => a + signedAmount(t), 0);
+  const taxByType = [...taxTxs.reduce((m, t) => m.set(t.l2 ?? '기타 세금', (m.get(t.l2 ?? '기타 세금') ?? 0) + signedAmount(t)), new Map<string, number>())];
   const [editTax, setEditTax] = useState<AppTx | null>(null);
   const [taxOpen, setTaxOpen] = useState(false);
   const TAX_PREVIEW = 3;
@@ -125,8 +125,8 @@ export function Budget() {
             <p className="taxsum num">{taxByType.map(([k, v]) => `${k} ${manShort(v)}`).join(' · ')}</p>
             {taxTxs.slice(0, taxOpen ? undefined : TAX_PREVIEW).map((t) => (
               <button key={t.id} className="press fixrow num" onClick={() => setEditTax(t)} aria-label={`${txName(t)} 종류 고치기`}>
-                <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {t.l2} · {t.source === 'sms' ? '문자 자동' : '직접 입력'}</small></span>
-                <span className="v">{won(t.amount)}</span>
+                <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {t.l2} · {t.source === 'sms' ? '문자 자동' : '직접 입력'}{t.cancel && ' · 취소'}</small></span>
+                <span className="v">{won(signedAmount(t))}</span>
               </button>
             ))}
             <div className="taxfoot">

@@ -19,6 +19,11 @@ export type BudgetRow = {
   monitored: boolean;
 };
 
+/** 지출 합계에 더할 부호: 지출 +1, 취소 −1, 그 밖의 입금 0. 합계·목록이 모두 이것을 쓴다. */
+export const spendSign = (t: Pick<BudgetTx, 'direction' | 'cancel'>): 1 | -1 | 0 => (t.cancel ? -1 : t.direction === 'out' ? 1 : 0);
+/** 화면·합계용 금액: 취소면 음수. */
+export const signedAmount = (t: Pick<BudgetTx, 'amount' | 'cancel'>): number => (t.cancel ? -t.amount : t.amount);
+
 const KIND: Record<L1, BudgetKind> = { 변동비: 'variable', 고정비: 'fixed', 아이생활비: 'child', 세금: 'fixed' };
 const MONITORED: Record<L1, boolean> = { 변동비: true, 아이생활비: true, 고정비: false, 세금: false };
 const RANK: Record<Status, number> = { alarm: 4, warn: 3, info: 2, ok: 1, inactive: 0 };
@@ -37,7 +42,7 @@ export function summarizeBudget(a: { txs: BudgetTx[]; caps: BudgetCap[]; period:
     if (!inPeriod(t)) continue;
     if (t.status === 'needs_review') { reviewCount++; continue; }
     if (t.status !== 'confirmed' || !t.l1 || !t.l2) continue;
-    const sign = t.direction === 'out' ? 1 : t.cancel ? -1 : 0;
+    const sign = spendSign(t);
     if (!sign) continue;
     const key = `${t.l1}/${t.l2}`;
     const u = used.get(key) ?? { sum: 0, count: 0, l3: new Map() };

@@ -1,8 +1,8 @@
 import { parseWon } from '../money';
-import { AMOUNT_LINE, smsLines, smsTime, unknownSms } from './common';
+import { AMOUNT_LINE, CARD_ACTION, isCancelAction, smsLines, smsTime, unknownSms } from './common';
 import type { ParsedSms, SmsInput } from './types';
 
-const HEADER = /^삼성(\d{4})(승인|취소)/;
+const HEADER = new RegExp(`^삼성(?:카드)?(\\d{4})\\s*(${CARD_ACTION})`);
 const CORP = /^삼성법인/;
 const DATETIME_MERCHANT = /^(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})\s+(.+)$/;
 
@@ -28,7 +28,7 @@ export function parseSamsungCard(input: SmsInput): ParsedSms {
   }
   if (amount === undefined) return unknownSms(input, 'samsung-card');
   const [mo, d, hh, mm] = m ? m.slice(1, 5).map(Number) : [];
-  const cancel = h?.[2] === '취소';
+  const cancel = isCancelAction(h?.[2]);
   return {
     kind: corp ? 'corporate_card' : cancel ? 'card_cancel' : 'card_approval',
     issuer: 'samsung-card',

@@ -1,6 +1,7 @@
 import { CircleCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { won } from '../domain/money';
+import { signedAmount, spendSign } from '../domain/summary';
 import type { Category } from '../domain/sms/types';
 import { kstDate, kstParts } from '../domain/time';
 import type { AppTx } from '../data/demo';
@@ -33,10 +34,10 @@ function ReviewCard({ t, freq }: { t: AppTx; freq: string[] }) {
   const shown = more ? [...c, ...VARIABLE.filter((x) => !c.some((k) => k.l2 === x)).map((l2) => ({ l1: '변동비' as const, l2, l3: '기타' }))] : c;
   return (
     <div className="card num">
-      <div className="h"><span className="m">{name}</span><span className="amt">{won(t.amount)}</span></div>
+      <div className="h"><span className="m">{name}</span><span className="amt">{won(signedAmount(t))}</span></div>
       <div className="meta">
         {shortDate(kstDate(t.occurredAt))} {String(p.hh).padStart(2, '0')}:{String(p.mm).padStart(2, '0')} ·{' '}
-        {t.issuer === 'woori-bank' ? '우리은행 출금' : t.issuer === 'samsung-card' ? '삼성카드' : '우리카드'} ·{' '}
+        {t.issuer === 'woori-bank' ? '우리은행 출금' : t.issuer === 'samsung-card' ? '삼성카드' : '우리카드'}{t.cancel && ' 취소'} ·{' '}
         <button className="linkbtn" onClick={() => setRaw(!raw)} aria-expanded={raw}>{raw ? '원문 닫기' : '문자 원문'}</button>
       </div>
       {raw && <div className="raw">{(t.raw ?? '').replace('[Web발신]\n', '')}</div>}
@@ -63,7 +64,7 @@ function FixList() {
   const [edit, setEdit] = useState<AppTx | null>(null);
   const list = useMemo(() => {
     const k = normalizeMerchant(q).toLowerCase();
-    return txs.filter((t) => t.source === 'sms' && t.status !== 'needs_review' && t.direction === 'out' && t.amount > 0 &&
+    return txs.filter((t) => t.source === 'sms' && t.status !== 'needs_review' && spendSign(t) !== 0 && t.amount > 0 &&
       (!k || normalizeMerchant(txName(t)).toLowerCase().includes(k)));
   }, [txs, q]);
   return (
@@ -73,8 +74,8 @@ function FixList() {
       </div>
       {list.slice(0, limit).map((t) => (
         <button key={t.id} className="press fixrow num" onClick={() => setEdit(t)}>
-          <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {txCategory(t)}</small></span>
-          <span className={`v${t.status === 'ignored' ? ' off' : ''}`}>{won(t.amount)}</span>
+          <span className="n">{txName(t)}<small>{shortDate(kstDate(t.occurredAt))} · {txCategory(t)}{t.cancel && ' · 취소'}</small></span>
+          <span className={`v${t.status === 'ignored' ? ' off' : ''}`}>{won(signedAmount(t))}</span>
         </button>
       ))}
       {list.length === 0 && <div className="empty"><div>찾는 거래가 없어요.</div></div>}

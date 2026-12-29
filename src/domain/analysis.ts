@@ -1,7 +1,7 @@
 import { monthlyStats, type MonthlyStats } from './budget';
 import { budgetMonthOf } from './period';
 import type { L1 } from './sms/types';
-import type { BudgetTx } from './summary';
+import { spendSign, type BudgetTx } from './summary';
 import { kstDate } from './time';
 
 /** 기기에 보관하는 기간: 현재 예산 월 포함 60개(5년). */
@@ -35,7 +35,7 @@ export function monthlySeries(txs: BudgetTx[], keys: string[], salaryDay = 21): 
     if (!m) continue;
     if (t.direction === 'in' && t.inCategory) { m.income += t.amount; continue; }
     if (!t.l1 || !t.l2) continue;
-    const sign = t.direction === 'out' ? 1 : t.cancel ? -1 : 0;
+    const sign = spendSign(t);
     m[t.l1] += sign * t.amount;
     m.byL2[t.l2] = (m.byL2[t.l2] ?? 0) + sign * t.amount;
   }

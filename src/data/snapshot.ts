@@ -1,6 +1,9 @@
 import type { AppState } from '../state/store';
 import { demoProfile } from './demo';
 import { taxCategory } from '../domain/classify/tax-rules';
+import { normalizeSmsText } from '../domain/sms/common';
+import { parseSamsungCard } from '../domain/sms/parse-samsung-card';
+import { parseWooriCard } from '../domain/sms/parse-woori-card';
 import { isSmsSettings } from '../domain/sms-settings';
 
 /** 기기에 저장하는 형식의 버전. 형식이 바뀌면 올리고 parseSnapshot에 이전(migration) 규칙을 둔다. */
@@ -50,6 +53,19 @@ export function moveTaxTxs<T>(txs: T[]): T[] {
   });
 }
 
+/**
+ * 예전 버전이 승인(지출)으로 잘못 저장한 취소 문자를 바로잡는다. 남아 있는 원문을 다시 읽어 취소일 때만 방향을 고치고
+ * 분류·무시 상태는 그대로 둔다. 여러 번 해도 결과가 같아 저장본·가져오기 파일을 읽을 때마다 부른다.
+ */
+export function fixCancelTxs<T>(txs: T[]): T[] {
+  return txs.map((t) => {
+    if (!isObj(t) || t.kind !== 'card_approval' || typeof t.raw !== 'string' || !t.raw.includes('취소')) return t;
+    const input = { sender: '', text: normalizeSmsText(t.raw), receivedAt: t.occurredAt as number };
+    const p = t.issuer === 'woori-card' ? parseWooriCard(input) : t.issuer === 'samsung-card' ? parseSamsungCard(input) : undefined;
+    return p?.kind === 'card_cancel' ? { ...t, kind: 'card_cancel', direction: 'in', cancel: true } : t;
+  });
+}
+
 /** 읽은 저장본을 검사한다. 모양이 틀리거나 모르는 버전이면 null(덮어쓰지 말 것). v1은 데모 프로필로 이전. */
 export function parseSnapshot(raw: unknown): Persisted | null {
   if (!isObj(raw) || !isObj(raw.data)) return null;
@@ -65,6 +81,6 @@ export function parseSnapshot(raw: unknown): Persisted | null {
   if (typeof d.onboarded !== 'boolean' || !isProfile(d.profile)) return null;
   if (!isTxList(d.txs)) return null;
   if (raw.v === 1 || raw.v === 2) d = { ...d, txs: moveTaxTxs(d.txs as unknown[]) };
-  d = { ...d, txs: renameL2(d.txs as unknown[]), caps: renameL2(d.caps as unknown[]), learned: renameL2(d.learned as unknown[]), capHistory: renameL2(d.capHistory as unknown[]) };
+  d = { ...d, txs: fixCancelTxs(renameL2(d.txs as unknown[])), caps: renameL2(d.caps as unknown[]), learned: renameL2(d.learned as unknown[]), capHistory: renameL2(d.capHistory as unknown[]) };
   return d as unknown as Persisted;
 }
